@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}Log in · Complaints App{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-12 col-sm-10 col-md-6 col-lg-4">
+    <h1 class="h3 mb-3">Log in</h1>
+    {% if error %}
+    <div class="alert alert-danger" role="alert">{{ error }}</div>
+    {% endif %}
+    <form method="post" novalidate>
+      {{ form.hidden_tag() }}
+      <div class="mb-3">
+        {{ form.email.label(class_="form-label") }}
+        {{ form.email(class_="form-control", autocomplete="username", autofocus=true) }}
+        {% for message in form.email.errors %}
+        <div class="form-text text-danger">{{ message }}</div>
+        {% endfor %}
+      </div>
+      <div class="mb-3">
+        {{ form.password.label(class_="form-label") }}
+        {{ form.password(class_="form-control", autocomplete="current-password") }}
+        {% for message in form.password.errors %}
+        <div class="form-text text-danger">{{ message }}</div>
+        {% endfor %}
+      </div>
+      {{ form.submit(class_="btn btn-primary w-100") }}
+    </form>
+  </div>
+</div>
+{% endblock %}

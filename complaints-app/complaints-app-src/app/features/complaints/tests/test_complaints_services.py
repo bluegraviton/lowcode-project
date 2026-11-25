@@ -9,13 +9,23 @@ def test_one_row_per_complaint():
 
 
 def test_each_row_shows_the_labels_for_its_own_complaint():
-    rows_by_reference = {row.reference: row for row in services.list_complaint_rows()}
+    rows = {row.reference: row for row in services.list_complaint_rows()}
+    for c in repository.list_complaints():
+        row = rows[c.reference]
+        assert row.complainant_name == c.complainant_name
+        assert row.received_date == c.received_date
+        assert row.product_label == PRODUCT_LABELS[c.product]
+        assert row.category_label == CATEGORY_LABELS[c.category]
+        assert row.status_label == STATUS_LABELS[c.status]
 
-    for complaint in repository.list_complaints():
-        row = rows_by_reference[complaint.reference]
-        assert row.product_label == PRODUCT_LABELS[complaint.product]
-        assert row.category_label == CATEGORY_LABELS[complaint.category]
-        assert row.status_label == STATUS_LABELS[complaint.status]
+
+def test_known_complaints_show_expected_text():
+    # Literal expectations, so a wrong label in config.py is also caught.
+    rows = {row.reference: row for row in services.list_complaint_rows()}
+    first = rows["CMP-2026-0001"]
+    assert (first.status_label, first.product_label, first.category_label) == (
+        "Closed", "Home insurance", "Claims handling")
+    assert rows["CMP-2026-0008"].status_label == "Logged"
 
 
 def test_rows_are_most_recently_received_first():

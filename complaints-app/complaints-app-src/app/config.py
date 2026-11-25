@@ -4,10 +4,16 @@ Enumerated values are validated text (Core Spec Section 7) and are defined
 here only. Code elsewhere must use these names, never string literals.
 """
 
+from datetime import timedelta
+
 # --- Roles (Core Spec Section 3) ---------------------------------------------
 ROLE_HANDLER = "handler"
 ROLE_COMPLIANCE = "compliance"
-ROLES = (ROLE_HANDLER, ROLE_COMPLIANCE)
+ROLE_LABELS = {
+    ROLE_HANDLER: "Handler",
+    ROLE_COMPLIANCE: "Compliance reviewer",
+}
+ROLES = tuple(ROLE_LABELS)
 
 # --- Complaint lifecycle (Core Spec Section 4) -------------------------------
 STATUS_LOGGED = "logged"
@@ -99,11 +105,45 @@ DAY40_OUTCOMES = (
 )
 
 
+# --- Audit actions (Core Spec Section 10.2; S1 events only) -------------------
+ACTION_LOGIN_FAILED = "login_failed"
+ACTION_PERMISSION_DENIED = "permission_denied"
+ACTION_USER_PROVISIONED = "user_provisioned"
+AUDIT_ACTIONS = (
+    ACTION_LOGIN_FAILED,
+    ACTION_PERMISSION_DENIED,
+    ACTION_USER_PROVISIONED,
+)
+
+# --- Login (R-SEC-01) ----------------------------------------------------------
+LOGIN_FAIL_UNKNOWN_EMAIL = "unknown_email"
+LOGIN_FAIL_BAD_PASSWORD = "bad_password"
+LOGIN_FAIL_INACTIVE = "inactive_user"
+LOGIN_FAILED_MESSAGE = "Email or password is incorrect."
+
+# Endpoints reachable without login. Everything else is denied by default.
+PUBLIC_ENDPOINTS = ("auth.login", "health.health")
+
+IDLE_TIMEOUT_MINUTES = 30
+PASSWORD_MIN_LENGTH = 12
+
+# --- Environment variable names (values are never stored in code) -------------
+ENV_SECRET_KEY = "SECRET_KEY"
+ENV_DATABASE_URL = "DATABASE_URL"
+ENV_COOKIE_SECURE = "SESSION_COOKIE_SECURE"
+
+
 class Config:
-    """Default configuration."""
+    """Default configuration. SECRET_KEY and DATABASE_URL come from the environment."""
 
     TESTING = False
-    PROTOTYPE_BANNER = "Prototype S0: sample data only, no login, not real data."
+    PROTOTYPE_BANNER = "Prototype S1: complaints are sample data only, not real data."
+
+    # R-SEC-01: session cookie settings. The Secure flag is set in create_app
+    # from the environment, because local development runs over plain http.
+    SESSION_COOKIE_HTTPONLY = True
+    SESSION_COOKIE_SAMESITE = "Lax"
+    PERMANENT_SESSION_LIFETIME = timedelta(minutes=IDLE_TIMEOUT_MINUTES)
 
 
 class TestConfig(Config):
@@ -111,3 +151,4 @@ class TestConfig(Config):
 
     __test__ = False  # not a pytest test class, despite the name
     TESTING = True
+    SECRET_KEY = "test-only-key-not-a-secret"

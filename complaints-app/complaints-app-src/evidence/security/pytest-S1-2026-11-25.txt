@@ -1,0 +1,24 @@
+﻿============================= test session starts =============================
+platform win32 -- Python 3.13.5, pytest-9.2.0, pluggy-1.7.0
+rootdir: C:\Users\blueg\lowcode-project\complaints-app\complaints-app-src
+collected 107 items
+
+app\core\audit\tests\test_audit_append_only.py ...                       [  2%]
+app\core\audit\tests\test_audit_service.py .....                         [  7%]
+app\features\auth\tests\test_auth_login.py .........                     [ 15%]
+app\features\auth\tests\test_auth_provision.py ...........               [ 26%]
+app\features\auth\tests\test_auth_roles.py ...                           [ 28%]
+app\features\auth\tests\test_auth_security.py .....................      [ 48%]
+app\features\complaints\tests\test_complaints_repository.py ...          [ 51%]
+app\features\complaints\tests\test_complaints_routes.py .......          [ 57%]
+app\features\complaints\tests\test_complaints_services.py ....           [ 61%]
+app\features\health\tests\test_health.py ...                             [ 64%]
+tests\test_app_factory.py .......                                        [ 71%]
+tests\test_architecture.py .....                                         [ 75%]
+tests\test_default_deny.py ...                                           [ 78%]
+tests\test_migrations.py .....                                           [ 83%]
+tests\test_no_get_writes.py ..                                           [ 85%]
+tests\test_sample_data.py ...........                                    [ 95%]
+tests\test_timestamps.py .....                                           [100%]
+
+============================ 107 passed in 13.45s =============================

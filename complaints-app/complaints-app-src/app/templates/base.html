@@ -11,8 +11,15 @@
 </head>
 <body>
   <header class="border-bottom bg-body-tertiary">
-    <div class="container py-2">
+    <div class="container py-2 d-flex flex-wrap align-items-center justify-content-between gap-2">
       <span class="fw-semibold">Complaints App</span>
+      {% if current_user.is_authenticated %}
+      <form method="post" action="{{ url_for('auth.logout') }}" class="d-flex align-items-center gap-2 mb-0">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <span>{{ current_user.name }} ({{ current_user.role_label }})</span>
+        <button type="submit" class="btn btn-outline-secondary btn-sm">Log out</button>
+      </form>
+      {% endif %}
     </div>
   </header>
   <div class="container mt-3">
