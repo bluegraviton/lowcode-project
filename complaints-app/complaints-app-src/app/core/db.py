@@ -13,7 +13,7 @@ from typing import Iterator, Optional
 
 from flask_sqlalchemy import SQLAlchemy
 from sqlalchemy import DateTime, MetaData, event
-from sqlalchemy.engine import Engine
+from sqlalchemy.engine import Engine, make_url
 from sqlalchemy.types import TypeDecorator
 
 from app.config import ENV_DATABASE_URL
@@ -30,6 +30,25 @@ NAMING_CONVENTION = {
 db = SQLAlchemy(metadata=MetaData(naming_convention=NAMING_CONVENTION))
 
 _PROJECT_ROOT = Path(__file__).resolve().parents[2]
+# Where SQLite files live. Tests point this at a temporary folder.
+INSTANCE_DIR = _PROJECT_ROOT / "instance"
+
+
+def _absolute_sqlite_url(url: str) -> str:
+    """Return the URL with a relative SQLite file path made absolute.
+
+    Flask-SQLAlchemy and Alembic would otherwise resolve a relative path
+    differently (instance folder versus working directory) and open two
+    different databases. SQLite-only: remove at M1 with the other SQLite settings.
+    """
+    parsed = make_url(url)
+    database = parsed.database
+    if parsed.drivername.startswith("sqlite") and database and database != ":memory:":
+        if not Path(database).is_absolute():
+            INSTANCE_DIR.mkdir(exist_ok=True)
+            parsed = parsed.set(database=(INSTANCE_DIR / database).as_posix())
+            return parsed.render_as_string(hide_password=False)
+    return url
 
 
 def database_url() -> str:
@@ -39,10 +58,8 @@ def database_url() -> str:
     """
     url = os.environ.get(ENV_DATABASE_URL)
     if url:
-        return url
-    instance_dir = _PROJECT_ROOT / "instance"
-    instance_dir.mkdir(exist_ok=True)
-    return f"sqlite:///{(instance_dir / 'complaints.db').as_posix()}"
+        return _absolute_sqlite_url(url)
+    return _absolute_sqlite_url("sqlite:///complaints.db")
 
 
 class UTCDateTime(TypeDecorator):

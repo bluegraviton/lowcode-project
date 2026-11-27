@@ -13,6 +13,7 @@ from app.config import (
     LOGIN_FAIL_BAD_PASSWORD,
     LOGIN_FAIL_INACTIVE,
     LOGIN_FAIL_UNKNOWN_EMAIL,
+    EMAIL_MAX_LENGTH,
     PASSWORD_MIN_LENGTH,
     ROLES,
 )
@@ -80,7 +81,7 @@ def provision_user(name: str, email: str, role: str, password: str) -> UserRecor
     email = normalise_email(email)
     if not name:
         raise ValidationFailed("Name must not be blank.")
-    if not _EMAIL_PATTERN.match(email):
+    if len(email) > EMAIL_MAX_LENGTH or not _EMAIL_PATTERN.match(email):
         raise ValidationFailed("Email address is not valid.")
     if role not in ROLES:
         raise ValidationFailed(f"Role must be one of: {', '.join(ROLES)}.")
@@ -88,6 +89,8 @@ def provision_user(name: str, email: str, role: str, password: str) -> UserRecor
         raise ValidationFailed(
             f"Password must be at least {PASSWORD_MIN_LENGTH} characters."
         )
+    if not password.strip():
+        raise ValidationFailed("Password must not be only spaces.")
     with transaction():
         if repository.find_user_by_email(email):
             raise ValidationFailed("A user with that email already exists.")

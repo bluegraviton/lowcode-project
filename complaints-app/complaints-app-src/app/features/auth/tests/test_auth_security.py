@@ -1,12 +1,12 @@
 """Session, CSRF, redirect and cookie tests (R-SEC-01)."""
 
-import time
+from datetime import timedelta
 
-import itsdangerous.timed
 import pytest
 
 from app import create_app
 from app.config import ENV_COOKIE_SECURE, IDLE_TIMEOUT_MINUTES, TestConfig
+from app.core import clock
 from conftest import csrf_token, log_in
 
 
@@ -88,7 +88,6 @@ def test_session_cookie_is_httponly_and_samesite_lax(app, make_user, client):
     assert "HttpOnly" in cookie
     assert "SameSite=Lax" in cookie
     assert "Secure" not in cookie  # off by default for local http
-    assert "Expires=" in cookie  # permanent session, refreshed on each request
 
 
 def test_secure_flag_follows_the_environment(monkeypatch):
@@ -102,19 +101,22 @@ def test_session_cookie_is_refreshed_on_each_request(handler_client):
     assert any(c.startswith("session=") for c in response.headers.getlist("Set-Cookie"))
 
 
+def move_clock_forward(monkeypatch, minutes: float) -> None:
+    """Make the app's clock read `minutes` later than it does now."""
+    later = clock.now() + timedelta(minutes=minutes)
+    monkeypatch.setattr(clock, "now", lambda: later)
+
+
 def test_idle_session_expires_after_the_timeout(handler_client, monkeypatch):
     assert handler_client.get("/").status_code == 200
-    later = time.time() + (IDLE_TIMEOUT_MINUTES + 1) * 60
-    # Move only the server's signing clock, so the signature is judged too old.
-    monkeypatch.setattr(itsdangerous.timed.TimestampSigner, "get_timestamp", lambda self: int(later))
+    move_clock_forward(monkeypatch, IDLE_TIMEOUT_MINUTES + 1)
     response = handler_client.get("/")
     assert response.status_code == 302
     assert "/login" in response.headers["Location"]
 
 
 def test_session_within_the_timeout_stays_valid(handler_client, monkeypatch):
-    later = time.time() + (IDLE_TIMEOUT_MINUTES - 1) * 60
-    monkeypatch.setattr(itsdangerous.timed.TimestampSigner, "get_timestamp", lambda self: int(later))
+    move_clock_forward(monkeypatch, IDLE_TIMEOUT_MINUTES - 1)
     assert handler_client.get("/").status_code == 200
 
 

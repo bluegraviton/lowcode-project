@@ -11,7 +11,11 @@ from app.features.auth.repository import UserRecord
 
 csrf = CSRFProtect()  # R-SEC-01: CSRF on every POST
 login_manager = LoginManager()
+# "strong" only signs a user out on a changed IP or browser if the session is NOT
+# permanent, so sessions here are never marked permanent (see routes.require_login).
 login_manager.session_protection = "strong"
+
+LAST_SEEN_KEY = "last_seen"  # session key: time of the last request, in epoch seconds
 
 
 class SessionUser(UserMixin):

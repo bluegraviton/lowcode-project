@@ -4,8 +4,6 @@ Enumerated values are validated text (Core Spec Section 7) and are defined
 here only. Code elsewhere must use these names, never string literals.
 """
 
-from datetime import timedelta
-
 # --- Roles (Core Spec Section 3) ---------------------------------------------
 ROLE_HANDLER = "handler"
 ROLE_COMPLIANCE = "compliance"
@@ -109,11 +107,15 @@ DAY40_OUTCOMES = (
 ACTION_LOGIN_FAILED = "login_failed"
 ACTION_PERMISSION_DENIED = "permission_denied"
 ACTION_USER_PROVISIONED = "user_provisioned"
-AUDIT_ACTIONS = (
-    ACTION_LOGIN_FAILED,
-    ACTION_PERMISSION_DENIED,
-    ACTION_USER_PROVISIONED,
-)
+
+# The change_details keys each action may carry. The audit service rejects any
+# other key, so a password, hash or narrative cannot be stored by mistake.
+AUDIT_DETAIL_KEYS = {
+    ACTION_LOGIN_FAILED: ("reason",),
+    ACTION_PERMISSION_DENIED: ("required_roles", "actor_role"),
+    ACTION_USER_PROVISIONED: ("user_id", "role"),
+}
+AUDIT_ACTIONS = tuple(AUDIT_DETAIL_KEYS)
 
 # --- Login (R-SEC-01) ----------------------------------------------------------
 LOGIN_FAIL_UNKNOWN_EMAIL = "unknown_email"
@@ -124,8 +126,10 @@ LOGIN_FAILED_MESSAGE = "Email or password is incorrect."
 # Endpoints reachable without login. Everything else is denied by default.
 PUBLIC_ENDPOINTS = ("auth.login", "health.health")
 
+# Minutes without a request before a signed-in session ends (R-SEC-01).
 IDLE_TIMEOUT_MINUTES = 30
 PASSWORD_MIN_LENGTH = 12
+EMAIL_MAX_LENGTH = 254  # used by the login form and by provisioning
 
 # --- Environment variable names (values are never stored in code) -------------
 ENV_SECRET_KEY = "SECRET_KEY"
@@ -139,11 +143,12 @@ class Config:
     TESTING = False
     PROTOTYPE_BANNER = "Prototype S1: complaints are sample data only, not real data."
 
-    # R-SEC-01: session cookie settings. The Secure flag is set in create_app
-    # from the environment, because local development runs over plain http.
+    # R-SEC-01: session cookie settings. The Secure flag is off unless this
+    # class or the SESSION_COOKIE_SECURE environment variable turns it on,
+    # because local development runs over plain http. It must be on at D1.
     SESSION_COOKIE_HTTPONLY = True
     SESSION_COOKIE_SAMESITE = "Lax"
-    PERMANENT_SESSION_LIFETIME = timedelta(minutes=IDLE_TIMEOUT_MINUTES)
+    SESSION_COOKIE_SECURE = False
 
 
 class TestConfig(Config):

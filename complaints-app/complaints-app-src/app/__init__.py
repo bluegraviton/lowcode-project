@@ -41,8 +41,11 @@ def create_app(config_class: type = Config) -> Flask:
     app.config.from_object(config_class)
     app.config["SECRET_KEY"] = _secret_key(app)
     # R-SEC-01: off by default for local http; must be on when served over https.
-    app.config["SESSION_COOKIE_SECURE"] = (
-        os.environ.get(ENV_COOKIE_SECURE, "").lower() in _TRUE_VALUES
+    # Either the config class or the environment can turn it on; neither can turn
+    # off a value the other set.
+    app.config["SESSION_COOKIE_SECURE"] = bool(
+        app.config.get("SESSION_COOKIE_SECURE")
+        or os.environ.get(ENV_COOKIE_SECURE, "").lower() in _TRUE_VALUES
     )
     app.config["SQLALCHEMY_DATABASE_URI"] = database_url()
     db.init_app(app)
