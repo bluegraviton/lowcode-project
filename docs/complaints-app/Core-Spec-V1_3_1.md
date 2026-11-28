@@ -1,6 +1,6 @@
-# Complaints App — Core Spec V1.3
+# Complaints App — Core Spec V1.3.1
 
-**Version:** 1.3 — 11 November 2026
+**Version:** 1.3.1 — 28 November 2026
 **Status:** Active. Replaces Core Spec V1.2, Specification V0.8 and Build Addendum A1.1, which are archived. V0.8 is kept only as a design reference for the stretch items in Section 12.
 **Companion document:** Build Plan V1.3.
 
@@ -300,7 +300,7 @@ Case creation; state transitions; submissions; decisions; returns and invalidati
 - Synthetic data only. The production lawful basis is described in the GDPR write-up, written by the student from the Central Bank and data protection sources.
 - Minimisation: only the fields in Section 7 are collected; narrative is excluded from the digest and from logs.
 - Visibility: handlers see personal data on assigned cases, reviewers on all cases, nobody else.
-- Retention: six years from closure is proposed and unverified; no deletion feature exists.
+- Retention: complaint records are retained for six years from the later of case closure and the date the firm ceased providing any financial service to the consumer (adopted decision based on Reg. 117(1)(b); see V-12). The prototype does not record the end-of-service date and has no deletion feature, so nothing is deleted.
 - Correction and erasure are manual operator actions and conflict with immutable messages, approval hashes and the append-only audit table. State this.
 - Real personal data must not go into AI prompts.
 
@@ -323,23 +323,23 @@ External entities: handler and reviewer browsers, the complainant (recipient), t
 
 ## 11. Regulation verification table
 
-A lecturer note says the AI-drafted regulatory summary must be confirmed against the source. **Nothing below is treated as verified until the status box is ticked with a paragraph reference.** Sources: S.I. No. 81 of 2025 and the Central Bank's published Consumer Protection Code 2025 pages, as listed in V0.8 Appendix B.9. Expect about an hour. These rows become the basis of the success criteria, so confirm them before slice S2.
+Reviewed on 28 November 2026 against S.I. No. 81 of 2025 and, for the working-day definition, S.I. No. 111 of 2026. Page references use the printed page numbers. The statutory requirements below apply to the insurance-intermediary scenario. Regulation 105(5) provides a payment-services exception to the progress-update, investigation and unresolved-notice duties. [Reg. 105(5), p. 73](https://www.irishstatutebook.ie/eli/2025/si/81/made/en/pdf#page=73)
 
-| # | Statement the app relies on | Used in | Source reference found | Verified |
+| # | Statement or finding | Used in | Source | Status |
 |---|---|---|---|---|
-| V-01 | Working day excludes Saturday, Sunday, Good Friday and public holidays (Organisation of Working Time Act 1997) | R-DATE-01 | | ☐ |
-| V-02 | Acknowledge within 5 working days of receipt, with required content | Milestones, template | | ☐ |
-| V-03 | Progress updates at intervals no greater than 20 working days from receipt | Routine milestones | | ☐ |
-| V-04 | Investigate and make reasonable efforts to resolve within 40 working days | R-CLOSE-02 | | ☐ |
-| V-05 | If unresolved at 40 working days, notify anticipated timeframe, referral right and ombudsman contact | Notification template | | ☐ |
-| V-06 | Final response within 5 working days of completion of the investigation, with required content | Final-response milestone, template | | ☐ |
-| V-07 | Complaint resolved to satisfaction within 5 working days: procedure need not apply, log still kept | Early-resolution note | | ☐ |
-| V-08 | Complaint log fields (Regulation 106) | Complaint record | | ☐ |
-| V-09 | Day of receipt is not counted (**adopted convention**) | R-DATE-02 | | ☐ confirm or disclose |
-| V-10 | First submission for approval stands in for completion of investigation (**adopted convention**) | Final-response milestone | | ☐ confirm or disclose |
-| V-11 | Independent approval is an internal control, not a statutory duty | Write-up | | ☐ |
-| V-12 | Retention of six years from closure (**proposed**) | GDPR write-up | | ☐ |
-| V-13 | Current ombudsman name and contact details | Templates | | ☐ |
+| V-01 | Working day excludes Saturdays, Sundays, Good Friday and Irish public holidays. Good Friday is a separate exclusion. Easter Monday is a public holiday. | R-DATE-01 | [S.I. 81/2025, reg. 2(1), p. 31](https://www.irishstatutebook.ie/eli/2025/si/81/made/en/pdf#page=31) (original definition) · [S.I. 111/2026, reg. 3(1), p. 2](https://www.irishstatutebook.ie/eli/2026/si/111/made/en/pdf#page=2) (adds Good Friday and references the Organisation of Working Time Act 1997) · [WRC public holidays](https://www.workplacerelations.ie/en/what_you_should_know/public-holidays) | Verified as amended |
+| V-02 | Acknowledge within five working days of receipt on paper or another durable medium. Include full complaints procedure details, information on referral where available, and the relevant ombudsman's contact details. Complaints submitted through the firm's complaints website require immediate or automatic acknowledgement with the same information and confirmation of receipt. | Milestones, template | [Reg. 105(4)(a)(i)–(iii) and (b), pp. 71–72](https://www.irishstatutebook.ie/eli/2025/si/81/made/en/pdf#page=71) | Verified |
+| V-03 | Provide investigation progress updates on paper or another durable medium at intervals of no more than 20 working days, starting from receipt. | Routine milestones | [Reg. 105(4)(d), p. 72](https://www.irishstatutebook.ie/eli/2025/si/81/made/en/pdf#page=72) | Verified |
+| V-04 | Investigate and make reasonable efforts to resolve the complaint within 40 working days of receipt. | R-CLOSE-02 | [Reg. 105(4)(e), p. 72](https://www.irishstatutebook.ie/eli/2025/si/81/made/en/pdf#page=72) | Verified |
+| V-05 | If the complaint remains unresolved when 40 working days have elapsed, give the anticipated resolution timeframe, explain the right to refer where applicable, and provide the ombudsman's contact details. | Notification template | [Reg. 105(4)(f)(i)–(iii), p. 72](https://www.irishstatutebook.ie/eli/2025/si/81/made/en/pdf#page=72) | Verified |
+| V-06 | Within five working days of completing the investigation, advise the consumer on paper or another durable medium of the decision and reasons, any applicable offer or settlement terms, the right to refer where applicable, and the relevant ombudsman's contact details. | Final-response milestone, template | [Reg. 105(4)(g)(i)–(iv), pp. 72–73](https://www.irishstatutebook.ie/eli/2025/si/81/made/en/pdf#page=72) | Verified |
+| V-07 | The procedure need not apply if the complaint is resolved to the consumer's satisfaction within five working days of receipt. The complaint must still be logged. | Early-resolution note | [Reg. 105(3), p. 71](https://www.irishstatutebook.ie/eli/2025/si/81/made/en/pdf#page=71) · [Reg. 106, p. 73](https://www.irishstatutebook.ie/eli/2025/si/81/made/en/pdf#page=73) | Verified |
+| V-08 | Keep an up-to-date log of all consumer complaints. Record the complaint and core reason for categorisation, receipt date, response summary and date, other relevant correspondence or records, resolution steps, date fully resolved, and current status of any relevant ombudsman referral and appeal. | Complaint record | [Reg. 106(1)–(2)(a)–(g), p. 73](https://www.irishstatutebook.ie/eli/2025/si/81/made/en/pdf#page=73) | Verified requirement. Referral and appeal tracking is outside the prototype scope |
+| V-09 | The prototype starts counting on the first working day after receipt. The cited provisions tie the deadlines to receipt without expressly specifying that the receipt day is excluded. | R-DATE-02 | [Reg. 105(4)(a), p. 71](https://www.irishstatutebook.ie/eli/2025/si/81/made/en/pdf#page=71) · [Reg. 105(4)(d)–(e), p. 72](https://www.irishstatutebook.ie/eli/2025/si/81/made/en/pdf#page=72) | Adopted convention |
+| V-10 | The prototype uses first submission for approval as a proxy for investigation completion. The statutory trigger is completion of the investigation. | Final-response milestone | [Reg. 105(4)(g), pp. 72–73](https://www.irishstatutebook.ie/eli/2025/si/81/made/en/pdf#page=72) | Adopted convention |
+| V-11 | Independent approval of each final response is a prototype control. The complaints provisions require governance and oversight without prescribing maker-checker approval for each response. | Write-up | [Reg. 105(4)(g), pp. 72–73](https://www.irishstatutebook.ie/eli/2025/si/81/made/en/pdf#page=72) · [Reg. 107(1)–(2), pp. 73–74](https://www.irishstatutebook.ie/eli/2025/si/81/made/en/pdf#page=73) | Internal control |
+| V-12 | Regulation 117(1) requires records of consumer transactions to be kept for 6 years after the transaction is discontinued or completed, and other records of regulated activities for 6 years from the date the firm ceased to provide any financial service to the consumer. Reg. 115(1)(f) and (m) require copies of correspondence and comprehensive complaint records. A complaint file is not a transaction, so limb (b) is the natural reading, which is an interpretation. The trigger is the end of service, not complaint closure. **Adopted decision:** retain complaint records for 6 years from the later of case closure and the end of service, so the period is never shorter than the statutory minimum. | GDPR write-up (L-11, SC-10) | [Reg. 115(1)(f), (m), p. 77](https://www.irishstatutebook.ie/eli/2025/si/81/made/en/pdf#page=77) · [Reg. 117(1)(a)–(b), p. 78](https://www.irishstatutebook.ie/eli/2025/si/81/made/en/pdf#page=78) | Statute verified. Adopted decision (later of closure and end of service); application to complaint records is an interpretation |
+| V-13 | Financial Services and Pensions Ombudsman (FSPO), Lincoln House, Lincoln Place, Dublin 2, D02 VH29. Telephone +353 1 567 7000. Website fspo.ie. | Templates | [Reg. 105(4)(a)(iii), (f)(iii) and (g)(iv), pp. 72–73](https://www.irishstatutebook.ie/eli/2025/si/81/made/en/pdf#page=72) (duty to provide details) · [FSPO contact page](https://fspo.ie/contact/) (current details) | Contact details verified separately |
 
 ---
 
@@ -390,3 +390,4 @@ Not planned: page-render catch-up (a GET that writes data), internal staff notic
 | 1.1 | 11 November 2026 | Templates made short and generic; day-40 UI labels added; ST-1 re-estimated to 8 hours and moved later in the stretch order; ST-9 "next required action" panel added as stretch; minimum viable demo added as a stretch gate. Success criteria unchanged. |
 | 1.2 | 11 November 2026 | Development is local first; deployment moved from S0 to a separate one-hour step (D1) at the end of week 6; hosting is researched in S0. Build hours now about 37, documents about 29. Success criteria unchanged. |
 | 1.3 | 11 November 2026 | Staged database added (Section 9.1): S0 on in-memory sample data behind repository modules, S1 to S2b on SQLite, PostgreSQL from new step M1 (after S2b, before S3) because SQLite has no roles or privilege revocation. Architecture rule 1 now names repositories. R-SEC-03 built at M1. Deployment step D1 moves to week 8, after M1. Build hours about 38, documents about 28. Success criteria unchanged. |
+| 1.3.1 | 28 November 2026 | Completed the Section 11 source review with regulation and page references. Added the 2026 working-day amendment and official FSPO contact source. Recorded the two adopted conventions.Retention decision recorded (V-12, §10.3, L-11). Scope and success criteria unchanged. |

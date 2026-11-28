@@ -1,7 +1,7 @@
-# Complaints App — Build Plan V1.3
+# Complaints App — Build Plan V1.3.1
 
-**Version:** 1.3 — 11 November 2026
-**Applies to:** Core Spec V1.3.
+**Version:** 1.3.1 — 28 November 2026
+**Applies to:** Core Spec V1.3.1.
 **Precedence:** The Core Spec defines what to build. This plan defines how, in what order, and how to keep records as you go. If they conflict, the Core Spec wins and the owner is asked.
 
 ## 0. Using this plan
@@ -40,15 +40,17 @@ The Core Spec maps rubric to criteria. The takeaway for time: about 60 of 100 ma
 |---|---|---|
 | **S0 Baseline** | Repository; Python virtual environment with `requirements.txt` and a README giving the run steps; Flask application factory with ONE explicit FEATURES list; one configuration module; **a repository layer over in-memory synthetic sample data** (`app/sample_data.py`), no database; `/health`; a simple read-only home page listing the sample complaints, to prove the chain route → service → repository → template; pytest; create the evidence folders; first scan run; **hosting options researched and written up (no deployment in S0)**. The host must support a scheduled CLI job, two database roles and a monitoring tool. **No Docker, SQLite, PostgreSQL or Alembic in S0** | 3 |
 | **S1 Foundations** | **SQLite introduced.** Flask-SQLAlchemy and Alembic (batch mode); `DATABASE_URL` from the environment; User and AuditEvent models; the user and audit repositories reimplemented on SQLite behind the same functions; login, logout, CSRF, secure cookies, idle expiry; role checks in services; audit service, append-only by convention with a test that the audit repository has no update or delete function; `provision-user` CLI; wrong-role direct-request tests. The S0 home page moves behind login. Complaints stay on sample data until S2b. **Audit revocation is not built here; it moves to M1** | 4 |
-| **S2a Deadline engine** | **Tests first.** Holiday dataset with the Good Friday and Easter Monday test; pure working-day module; the two worked examples; weekends, October holiday, year boundary, late-Friday receipt, day-40 boundary | 3 |
-| **S2b Intake and milestones** | Complaint, Milestone and Correspondence (draft) models, with their repositories switched from sample data to SQLite; the documented seed command that loads the synthetic sample records into the database; intake form and route; milestones and acknowledgement draft created in one transaction (automation A-2); complaint list and detail; countdown display with text status | 6 |
+| **S2a Deadline engine** | **Tests first.** Version-controlled holiday dataset file (2026 and 2027) with the Good Friday and Easter Monday test; pure working-day module, including the remaining-or-overdue count used by the countdown; the two worked examples; weekends, October holiday, year boundary, late-Friday receipt, day-40 boundary | 3 |
+| **S2b Intake and milestones** | Complaint, Milestone, Correspondence (draft) and PublicHoliday models, with their repositories switched from sample data to SQLite; the `load-holidays` CLI, which loads the S2a holiday dataset into the PublicHoliday table; the documented seed command that loads the synthetic sample records into the database; intake form and route; milestones and acknowledgement draft created in one transaction (automation A-2); complaint list and detail; countdown display with text status | 6 |
 | **M1 Move to PostgreSQL** (not a feature slice) | Docker Compose with PostgreSQL; owner and application roles, with two connection settings in the environment (owner for migrations, application role for the app); run all migrations on empty PostgreSQL and fix portability problems; **audit-table revocation migration and its test (SC-06, R-SEC-03)**; DDL test (the application role cannot change the schema); the whole existing suite passes unchanged on PostgreSQL; remove SQLite-only settings; re-run the seed command; update the README | 3 |
 | **D1 Deploy skeleton** (not a feature slice) | Deploy the app as it stands after M1 to the chosen host; run the migrations as the owner role; confirm the DDL test and the audit-revocation test pass against the **hosted** database; record the URL; write the redeploy and rollback note. **Done by the end of week 8** | 1 |
 | **S3 Investigation and approval** | Investigation save; final-response draft; `submit-outcome` with snapshot, hash and first-submission rules; approval queue and decision (automation A-3); return of a pending approval; **write the state-transition test table first, before UI code**; immutability and self-approval tests. `return-to-investigation` after approval is added only at the end of S5, once submit → approve → send → close passes | 6 |
 | **S4 Outbox** | Short, generic placeholder templates with the mandatory content (wording is not marked; the workflow is); composer and preview; `send()` with the log-only transport; allowlist; send service transaction; milestone completion; ordering rule R-ORDER-01 | 5 |
-| **S5 Closure and scheduled check** | Closure gates, day-40 outcome, waivers; routine milestone generation; `deadline-check` CLI with `ScheduledRun` and digest (automation A-1); simple dashboard | 7 |
+| **S5 Closure and scheduled check** | Closure gates, day-40 outcome, waivers; routine milestone generation; `ScheduledRun` model and migration; `deadline-check` CLI with digest (automation A-1); simple dashboard | 7 |
 
 Total about 38 hours.
+
+**Work blocks (from 1.3.1).** Sessions may be batched as S2a + S2b, M1 + D1 and S3 + S4 to cut handover overhead. Batching changes neither the hours nor the checkpoints: each slice keeps its own branch, commits, tests and Section 3.2 checklist, and the pace tests in Section 5 are unchanged. S3 and S4 agree up front how the send service checks the approved snapshot, revision and hash (R-APPROVAL-01), but S3 is finished and tested before S4 starts. S2b is committed in three parts: (i) models, repositories, migration and seed command; (ii) intake service and the A-2 transaction; (iii) screens and countdown display. S5 stays a separate slice.
 
 **S0 is done only when:** a clean clone runs locally using the README steps (create a virtual environment, `pip install -r requirements.txt`, `flask --app app run --debug`); the home page at `http://127.0.0.1:5000/` shows the sample complaints; `/health` responds; `pytest` passes; the sample data is synthetic and reached only through the repository module; the first scan output is saved; and `evidence/deployment/hosting-options.md` lists the options and the claims still to verify in each provider's own documentation.
 
@@ -77,7 +79,7 @@ Core Spec Section 9.1 holds the rules. In practice:
 
 1. **S0.** `app/sample_data.py` holds synthetic users and complaints as plain Python lists and dicts. Each feature has a `repository.py` with functions such as `list_complaints()` and `get_complaint(id)` that read the sample data. Services call only repository functions.
 2. **S1.** Add the database setup in `core/` and the User and AuditEvent models. Rewrite only `repository.py` for those two features so the same functions read from SQLite. Services and templates do not change. Complaints still use sample data.
-3. **S2b.** Add the Complaint, Milestone and Correspondence models and rewrite their repositories the same way. The seed command now loads `sample_data.py` into the database.
+3. **S2b.** Add the Complaint, Milestone, Correspondence and PublicHoliday models and rewrite their repositories the same way. The seed command now loads `sample_data.py` into the database.
 4. **M1.** Change `DATABASE_URL` to PostgreSQL. No repository, service or route should need editing; fix anything that does as a portability bug.
 
 SQLite points to watch until M1: switch foreign keys on (`PRAGMA foreign_keys=ON`) in one place; use Alembic batch mode; do not rely on `with_for_update()` (SQLite ignores it); return timestamps as UTC-aware values through one helper; use the SQLAlchemy `Numeric` and `JSON` types, not raw column types; keep any SQLite-only behaviour out of the code.
@@ -150,7 +152,7 @@ Entries are **factual**. The analysis of limitations in the write-up is your own
 | L-08 | Inbound correspondence is not captured |
 | L-09 | Ombudsman referral status is not modelled |
 | L-10 | Regulation 107 analysis is out of scope |
-| L-11 | Retention period unverified; no deletion feature |
+| L-11 | Retention follows an adopted reading of Reg. 117(1)(b) (later of closure and end of service); the end-of-service date is not recorded and no deletion feature exists |
 | L-12 | Correction and erasure conflict with immutable messages, approval hashes and the audit table |
 | L-13 | Day-40 outcome (a) is stricter than the final-response milestone due date; outcome (b) is an ordering outcome and lateness is a derived indicator |
 | L-14 | No password reset or MFA; login throttling only if ST-2 is built |
@@ -158,8 +160,11 @@ Entries are **factual**. The analysis of limitations in the write-up is your own
 | L-16 | Closed cases cannot be reopened and no discretionary closure exists |
 | L-17 | Template wording is short placeholder text and has not had legal or compliance review |
 | L-18 | Until M1, audit entries are protected by application code only; database-level revocation exists from M1. Not a limitation of the delivered build: delete this entry when M1 is done (Core Spec 9.1) |
+| L-19 | Immediate or automatic acknowledgement for complaints submitted through a website or electronically (Reg. 105(4)(b)) is not modelled; acknowledgement is due receipt + 5 working days |
 
 Decision-log lines to add now: database staged as sample data, then SQLite, then PostgreSQL at M1, following the lecturer's SQLite instruction; repository layer chosen so each switch changes one file per feature; PostgreSQL required because SQLite has no roles or privilege revocation; deployment deferred from S0 to D1 and D1 moved after M1.
+
+Further decision-log lines (1.3.1): the holiday dataset is a version-controlled file (S2a), and S2b adds the PublicHoliday table and `load-holidays`, which loads that file; `ScheduledRun` is added with its migration in S5; sessions are batched into work blocks (S2a + S2b, M1 + D1, S3 + S4) with slice checkpoints and pace tests unchanged; complaint-record retention follows Reg. 117(1)(b) (later of closure and end of service).
 
 If the cut ladder is used, add the matching entry (C-1 to C-3) at once.
 
@@ -289,3 +294,4 @@ A recorded backup of the demo is worthwhile as a fallback but not required.
 | 1.1     | 11 November 2026 | Added overrun trigger; S0 definition of done and evidence folders; state-transition test table first and return-after-approval last in S3; short generic templates; second scan and early accessibility check in week 8; minimum viable demo gate; ST-1 caution; analysis notes in the slice routine; L-17. |
 | 1.2     | 11 November 2026 | Local-first development: deployment moved from S0 to a separate step D1 (end of week 6); hosting research added to S0; weekly plan re-timed (week-7 buffer used); pace tests adjusted; hours now about 37 build and 29 documents.                                                                           |
 | 1.3     | 11 November 2026 | Staged database: S0 on in-memory sample data behind per-feature repository modules, S1 to S2b on SQLite, PostgreSQL from new step M1 (week 8, before S3) because SQLite has no roles or privilege revocation. S0 simplified (virtual environment and `flask run`, no Docker or Alembic); S1 loses audit revocation; D1 moves to week 8; new Section 3.3; rules 8.2 to 8.9 updated; L-18 added; weekly plan re-timed with no slack; hours now about 38 build and 28 documents. |
+| 1.3.1   | 28 November 2026 | Assigned `PublicHoliday` and `load-holidays` to S2b and `ScheduledRun` to S5; S2a holiday dataset is a version-controlled file and the module includes the remaining-or-overdue count; S2b delivered as three commits; work-block batching note (S2a + S2b, M1 + D1, S3 + S4) with checkpoints and pace tests unchanged; L-11 reworded and L-19 added after the Section 11 review (Core Spec 1.3.1). Hours unchanged. |

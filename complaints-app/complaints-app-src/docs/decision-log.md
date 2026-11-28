@@ -21,6 +21,7 @@ Format: `date | decision | reason | consequence`.
 |26 November 2026|The audit service accepts only the `change_details` keys listed per action in `config.AUDIT_DETAIL_KEYS`|A docstring alone could not prevent a caller from passing unexpected fields|Each new audit action needs a key list in `config.py`|
 |26 November 2026|Provisioning applies the same limits as the login form (email up to 254 characters, no whitespace-only password)|Accounts could be created that the login form always rejected|Invalid credentials are rejected before an account is created|
 |26 November 2026|Logout does not revoke session cookies already issued (see L-20)|Sessions are stateless signed cookies. Revocation needs server-side state and a migration|Accepted until a later slice. Include this risk in the F-1 STRIDE row|
+|28 November 2026 | Complaint-record retention set at six years from the later of case closure and end of service, rather than from closure alone | Reg. 117(1)(b) anchors the period to the date the firm ceased to provide any financial service; closure alone could be shorter than the statutory minimum. Applying limb (b) to complaint records is an interpretation | The prototype retains everything and records no end-of-service date; a production system would need that date from the policy system. GDPR write-up cites Regs 115(1)(f), (m) and 117(1)(b)|
 
 
 

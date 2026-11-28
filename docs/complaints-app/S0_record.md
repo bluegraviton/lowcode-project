@@ -94,29 +94,3 @@ SEE week03-review.md for additional.
 
 
 
-
-----------------
-
-
-To run again:
-Go to the application folder:
-
-powershell
-cd "C:\Users\blueg\lowcode-project\complaints-app-S0\complaints-app"
-Run the automated tests whenever you want to check them:
-
-powershell
-.\.venv\Scripts\python.exe -m pytest
-Start the app:
-
-powershell
-.\.venv\Scripts\python.exe -m flask --app app run --debug
-Open these addresses in your browser:
-
-text
-http://127.0.0.1:5000/
-http://127.0.0.1:5000/health
-Stop the app in the terminal:
-
-text
-Ctrl + C
