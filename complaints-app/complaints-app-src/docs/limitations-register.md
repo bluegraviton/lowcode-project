@@ -23,8 +23,8 @@ Format: `L-nn | what is missing or simplified | why | effect on the user or comp
 |L-17|Template wording is short placeholder text and has not had legal or compliance review|Templates are deliberately short and generic|Letters are marked "DEMONSTRATION — wording not legally reviewed" and are not fit for real use|CS 6|
 |L-18|Until M1, audit entries are protected by application code only; database-level revocation exists from M1. Delete this entry when M1 is done|SQLite has no roles or privilege revocation|SC-06 is not met until M1. Not a limitation of the delivered build|CS 9.1; BP 7.3|
 |L-19|Until S2b, any logged-in user sees every sample complaint on the home page. Delete this entry at S2b|Assigned-only scoping needs complaint ownership in the database, and complaints stay on sample data until S2b|A handler can see complaints that are not assigned to them. Not a limitation of the delivered build|CS 3; BP 3.1 (S1)|
-|L-20|Logging out does not invalidate a session cookie that was already issued; a copy of it works until the 30-minute idle limit passes, and requests made with it keep it alive|Sessions are signed browser cookies with no server-side record; revoking them would need a new table|A stolen cookie can be replayed after logout. Mitigated by HttpOnly, the Secure flag at D1, idle expiry and an active-user check on each request|CS 10.1; BP 3.1 (S1)|
-
+| L-20 | Logging out does not invalidate a session cookie that was already issued | Sessions are signed browser cookies without server-side revocation | A copied cookie can still be used after logout while valid, and continued use can extend its 30-minute idle timeout. HttpOnly, the Secure flag at D1, idle expiry and active-user checks reduce the risk | CS 10.1, BP 3.1 (S1) |
+|L-21 | The Irish holiday dataset covers 2026 and 2027 only | S2a supplies holiday dates for those two years | A deadline calculation that needs a date outside the supported years raises `HolidayRangeError`. Add verified holiday dates before using the app for later years | CS 5 (R-DATE-02), BP 3.1 (S2a) |
 
 
 s

@@ -4,7 +4,7 @@
 **Branch:** `s2a-deadline-engine`
 **Core Spec / Build Plan:** V1.3.1
 **Database stage:** SQLite (S2a touches no database)
-**Status:** Built and tested in a sandbox (62 new tests pass there). The full suite, the app smoke test and the holiday verification are still to be done on the owner's machine.
+**Status:** Built and tested in a sandbox (62 new tests pass there). The full suite of test all passed = 197 tests. The smoke test passed and all 22 holiday dates verified. 
 
 *Format note: S1_record.md was not available when this was written, so the headings are a reasonable guess. Rename or reorder to match S1_record.md.*
 
@@ -55,7 +55,7 @@ A pure working-day module and a version-controlled Irish holiday dataset (Build 
 - Four pre-flight files were not attached (`core/errors.py`, `requirements-dev.txt`, `S1_record.md`, the S1 scan review). Work proceeded on stated assumptions: error base class, record format, scan commands.
 - Test folder has no `__init__.py`, matching the root `tests/` folder; test file names are unique so either convention works.
 
-## 6. Open verification items (owner)
+## 6. Open verification items (owner) --- ALL RESOLVED
 
 1. Whether a substitute public-holiday date applies when 25 and 26 December fall on a weekend (26 Dec 2026 is a Saturday; 25 Dec 2027 is a Saturday and 26 Dec 2027 a Sunday). No substitutes are in the dataset. No S2a test depends on the answer.
 2. The St Brigid's Day rule (believed to be the first Monday in February, or 1 February itself if that is a Friday; unverified).
@@ -66,33 +66,35 @@ A pure working-day module and a version-controlled Irish holiday dataset (Build 
 
 | Date | Name | Verified against WRC |
 |---|---|---|
-| Thu 1 Jan 2026 | New Year's Day | ☐ |
-| Mon 2 Feb 2026 | St Brigid's Day | ☐ |
-| Tue 17 Mar 2026 | St Patrick's Day | ☐ |
-| Fri 3 Apr 2026 | Good Friday (non-working, not a public holiday) | ☐ |
-| Mon 6 Apr 2026 | Easter Monday | ☐ |
-| Mon 4 May 2026 | May public holiday | ☐ |
-| Mon 1 Jun 2026 | June public holiday | ☐ |
-| Mon 3 Aug 2026 | August public holiday | ☐ |
-| Mon 26 Oct 2026 | October public holiday | ☐ |
-| Fri 25 Dec 2026 | Christmas Day | ☐ |
-| Sat 26 Dec 2026 | St Stephen's Day | ☐ |
-| Fri 1 Jan 2027 | New Year's Day | ☐ |
-| Mon 1 Feb 2027 | St Brigid's Day | ☐ |
-| Wed 17 Mar 2027 | St Patrick's Day | ☐ |
-| Fri 26 Mar 2027 | Good Friday (non-working, not a public holiday) | ☐ |
-| Mon 29 Mar 2027 | Easter Monday | ☐ |
-| Mon 3 May 2027 | May public holiday | ☐ |
-| Mon 7 Jun 2027 | June public holiday | ☐ |
-| Mon 2 Aug 2027 | August public holiday | ☐ |
-| Mon 25 Oct 2027 | October public holiday | ☐ |
-| Sat 25 Dec 2027 | Christmas Day | ☐ |
-| Sun 26 Dec 2027 | St Stephen's Day | ☐ |
+| Thu 1 Jan 2026 | New Year's Day | ☑ |
+| Mon 2 Feb 2026 | St Brigid's Day | ☑ |
+| Tue 17 Mar 2026 | St Patrick's Day | ☑ |
+| Fri 3 Apr 2026 | Good Friday (non-working, not a public holiday) | ☑ |
+| Mon 6 Apr 2026 | Easter Monday | ☑ |
+| Mon 4 May 2026 | May public holiday | ☑ |
+| Mon 1 Jun 2026 | June public holiday | ☑ |
+| Mon 3 Aug 2026 | August public holiday | ☑ |
+| Mon 26 Oct 2026 | October public holiday | ☑ |
+| Fri 25 Dec 2026 | Christmas Day | ☑ |
+| Sat 26 Dec 2026 | St Stephen's Day | ☑ |
+| Fri 1 Jan 2027 | New Year's Day | ☑ |
+| Mon 1 Feb 2027 | St Brigid's Day | ☑ |
+| Wed 17 Mar 2027 | St Patrick's Day | ☑ |
+| Fri 26 Mar 2027 | Good Friday (non-working, not a public holiday) | ☑ |
+| Mon 29 Mar 2027 | Easter Monday | ☑ |
+| Mon 3 May 2027 | May public holiday | ☑ |
+| Mon 7 Jun 2027 | June public holiday | ☑ |
+| Mon 2 Aug 2027 | August public holiday | ☑ |
+| Mon 25 Oct 2027 | October public holiday | ☑ |
+| Sat 25 Dec 2027 | Christmas Day | ☑ |
+| Sun 26 Dec 2027 | St Stephen's Day | ☑ |
+
+
 
 ## 8. Limitations to record
 
-- **L-20 (proposed):** the dataset covers 2026 and 2027 only. A complaint whose deadline needs 2028 dates raises `HolidayRangeError` rather than guessing.
-- **L-21 (proposed, delete once verified):** substitute public-holiday dates for weekend Christmas holidays are not in the dataset (open item 1).
+- **L-21 (proposed):** the dataset covers 2026 and 2027 only. A complaint whose deadline needs 2028 dates raises `HolidayRangeError` rather than guessing.
+
 
 ## 9. Evidence (to be saved by the owner)
 
