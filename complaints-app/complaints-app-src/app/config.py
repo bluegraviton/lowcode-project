@@ -103,6 +103,15 @@ DAY40_OUTCOMES = (
 )
 
 
+# --- Working-day offsets (Core Spec Section 5; Section 11 V-02 to V-06) --------
+ACKNOWLEDGEMENT_WORKING_DAYS = 5
+PROGRESS_UPDATE_INTERVAL_WORKING_DAYS = 20
+UNRESOLVED_NOTIFICATION_WORKING_DAYS = 40
+FINAL_RESPONSE_WORKING_DAYS = 5
+# Calendar name stored with each holiday row; must match app/deadlines/holiday_data.py.
+HOLIDAY_CALENDAR_IE = "IE"
+
+
 # --- Audit actions (Core Spec Section 10.2; S1 events only) -------------------
 ACTION_LOGIN_FAILED = "login_failed"
 ACTION_PERMISSION_DENIED = "permission_denied"
