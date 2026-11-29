@@ -1,4 +1,14 @@
-# S1 hardening notes
+# S1 record
+
+## Initial S1 build — 25 November 2026
+
+Claude built the S1 foundations for the Flask complaints app. S1 introduced SQLite and Alembic migrations for user accounts and audit events, login and logout with CSRF protection, authentication by default for private routes, service-level role checks, and the `provision-user` command. The complaints list moved behind login and continued to use synthetic sample data.
+
+The initial S1 test suite passed **107 tests**. The baseline scan review recorded no known dependency vulnerabilities and 134 Low-severity Bandit findings, with zero Medium or High. The review and hardening work below brought the suite to **135 passing tests**.
+
+[Initial S1 commit](https://github.com/bluegraviton/lowcode-project/commit/e4b57c7038b154333ecb54754112cea7fb0a836b) · [Initial pytest output](../../complaints-app/complaints-app-src/evidence/security/pytest-S1-2026-11-25.txt) · [Initial scan review](../../complaints-app/complaints-app-src/evidence/security/scan-review-S1-2026-11-25.md)
+
+## S1 hardening notes
 
 Written 26 November 2026. Codex reviewed the S1 code. I asked it specifically: "Review this Flask application for correctness, structure and security. List concrete problems with file and line. Do not rewrite it." It raised six findings. Claude checked the findings and prepared the hardening patch. Each finding was reproduced against the S1 code before any change was made. Codex applied the patch and ran the tests on Windows after an independent review of the S1 code.
 
@@ -34,20 +44,20 @@ ChatGPT Findings:
 
 ## Why Fix now
 
-The Build Plan puts these in S1 or in the steps straight after it: S1 lists "secure cookies, idle expiry" and "`DATABASE\\\\\\\_URL` from the environment"; D1 needs a synthetic user to log in on the hosted URL, which needs a working Secure cookie; M1 removes "SQLite-only settings". So the fixes are not made redundant by later slices. One of them (finding 1) is SQLite-only code and is removed at M1.
+The Build Plan puts these in S1 or in the steps straight after it: S1 lists "secure cookies, idle expiry" and "`DATABASE\\\\\\\\\\\\\\\_URL` from the environment"; D1 needs a synthetic user to log in on the hosted URL, which needs a working Secure cookie; M1 removes "SQLite-only settings". So the fixes are not made redundant by later slices. One of them (finding 1) is SQLite-only code and is removed at M1.
 
 ## Fixed
 
 |#|Problem|Fix|
 |-|-|-|
 |3|Sessions were marked permanent, and with a permanent session Flask-Login's "strong" protection only marks the session non-fresh. A copied session cookie replayed from another browser or address still worked. The S1 report's claim of strong protection was wrong in practice.|Sessions are no longer permanent. The 30-minute idle limit is enforced by a last-seen time in the session, checked on each request through `core/clock`. A session with no last-seen time counts as expired. A cookie replayed from another browser or address is now refused.|
-|1|A relative `DATABASE\\\\\\\_URL` such as `sqlite:///name.db` was resolved into `instance/` by the app but into the working directory by Alembic, so a migration could succeed on a different file from the one the app opened.|`database\\\\\\\_url()` turns a relative SQLite path into an absolute path in `instance/`, so both always open the same file. SQLite-only; remove at M1.|
-|4|The factory overwrote `SESSION\\\\\\\_COOKIE\\\\\\\_SECURE` from the environment, so a config class that set it to `True` was ignored.|The flag is on if either the config class or the environment turns it on. Neither can switch it off. It must still be on at D1.|
-|5|`provision-user` could create accounts the login form always rejects: an email longer than 254 characters, or a password of only spaces.|Provisioning now applies the same limits. The email limit is one constant (`EMAIL\\\\\\\_MAX\\\\\\\_LENGTH`) used by both the form and the service. Passwords with spaces inside are still allowed.|
-|6|The audit service trusted callers not to put passwords, hashes or narrative text in `change\\\\\\\_details`.|`config.AUDIT\\\\\\\_DETAIL\\\\\\\_KEYS` lists the keys each action may carry. `record\\\\\\\_event` rejects any other key, naming the key but never its value. Each new audit action in S2 and later needs a key list in `config.py`.|
+|1|A relative `DATABASE\\\\\\\\\\\\\\\_URL` such as `sqlite:///name.db` was resolved into `instance/` by the app but into the working directory by Alembic, so a migration could succeed on a different file from the one the app opened.|`database\\\\\\\\\\\\\\\_url()` turns a relative SQLite path into an absolute path in `instance/`, so both always open the same file. SQLite-only; remove at M1.|
+|4|The factory overwrote `SESSION\\\\\\\\\\\\\\\_COOKIE\\\\\\\\\\\\\\\_SECURE` from the environment, so a config class that set it to `True` was ignored.|The flag is on if either the config class or the environment turns it on. Neither can switch it off. It must still be on at D1.|
+|5|`provision-user` could create accounts the login form always rejects: an email longer than 254 characters, or a password of only spaces.|Provisioning now applies the same limits. The email limit is one constant (`EMAIL\\\\\\\\\\\\\\\_MAX\\\\\\\\\\\\\\\_LENGTH`) used by both the form and the service. Passwords with spaces inside are still allowed.|
+|6|The audit service trusted callers not to put passwords, hashes or narrative text in `change\\\\\\\\\\\\\\\_details`.|`config.AUDIT\\\\\\\\\\\\\\\_DETAIL\\\\\\\\\\\\\\\_KEYS` lists the keys each action may carry. `record\\\\\\\\\\\\\\\_event` rejects any other key, naming the key but never its value. Each new audit action in S2 and later needs a key list in `config.py`.|
 |Additional|On Windows, two tests in tests/test\_database\_url.py failed because they compared URL strings and SQLAlchemy rendered C: as C%3A.|The tests now compare the decoded database paths using make\_url() and Path. No application code changed. All 135 tests passed on rerun.|
 
-Tests went from 107 to 135. Three existing tests in `test\\\\\\\_auth\\\\\\\_security.py` were rewritten because they encoded the old permanent-cookie design (the cookie `Expires` check and the two idle-expiry tests). Two of those drove the wrong clock after the change, so one of them would have passed whatever the app did. All three now move the app's own clock. No assertion was deleted without a replacement, and no other existing test changed. Each fix was checked by undoing it and confirming a test fails.
+Tests went from 107 to 135. Three existing tests in `test\\\\\\\\\\\\\\\_auth\\\\\\\\\\\\\\\_security.py` were rewritten because they encoded the old permanent-cookie design (the cookie `Expires` check and the two idle-expiry tests). Two of those drove the wrong clock after the change, so one of them would have passed whatever the app did. All three now move the app's own clock. No assertion was deleted without a replacement, and no other existing test changed. Each fix was checked by undoing it and confirming a test fails.
 
 ## Not fixed
 
@@ -60,10 +70,10 @@ Tests went from 107 to 135. Three existing tests in `test\\\\\\\_auth\\\\\\\_sec
 
 ## Additional Actions
 
-Limitations register updated 
+Limitations register updated
 Decision log updated.
 
-Security scan run again. After S1 hardening, pip-audit reported no known dependency vulnerabilities. Bandit scanned 1,555 lines and reported 161 Low-severity findings, with no Medium- or High-severity findings and no lines skipped via #nosec. These totals match Claude’s hardening run. 
+Security scan run again. After S1 hardening, pip-audit reported no known dependency vulnerabilities. Bandit scanned 1,555 lines and reported 161 Low-severity findings, with no Medium- or High-severity findings and no lines skipped via #nosec. These totals match Claude’s hardening run.
 
 Security scan documentation updated.
 
