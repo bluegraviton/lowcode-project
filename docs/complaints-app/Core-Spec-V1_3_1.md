@@ -2,7 +2,7 @@
 
 **Version:** 1.3.1 — 28 November 2026
 **Status:** Active. Replaces Core Spec V1.2, Specification V0.8 and Build Addendum A1.1, which are archived. V0.8 is kept only as a design reference for the stretch items in Section 12.
-**Companion document:** Build Plan V1.3.
+**Companion document:** Build Plan V1.3.2
 
 ## 0. How to read this document
 
