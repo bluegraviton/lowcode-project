@@ -51,12 +51,14 @@ def add_working_days(start: date, n: int, holidays: frozenset[date]) -> date:
     """Return the date n working days after start (R-DATE-02, V-09).
 
     Day 1 is the first working day after start, so the day of receipt is never
-    counted. The result is always a working day. n must be at least 1.
+    counted. The result is always a working day. n must be at least 1, and start
+    must fall in a year covered by the holiday set.
     """
     _require_date(start, "start")
     if n < 1:
         raise ValueError(f"n must be at least 1, got {n}")
     years = _covered_years(holidays)
+    _require_covered(start, years)
     current = start
     counted = 0
     while counted < n:
@@ -72,6 +74,10 @@ def working_days_remaining(today: date, due: date, holidays: frozenset[date]) ->
     Due after today: working days after today up to and including due.
     Due today: 0. Due before today: minus the working days after due up to and
     including today.
+
+    A deadline missed on a Friday can still return 0 on Saturday and Sunday,
+    because no working day has passed. Callers must determine overdue status
+    by comparing the dates (today > due).
     """
     _require_date(today, "today")
     _require_date(due, "due")

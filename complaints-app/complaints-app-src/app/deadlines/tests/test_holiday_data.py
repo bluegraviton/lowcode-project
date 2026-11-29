@@ -2,8 +2,8 @@
 
 The expected Easter dates come from the anonymous Gregorian algorithm (Meeus,
 Jones, Butcher), written out below in this test file only, plus literal dates
-checked against a printed calendar. The dataset is unverified against the WRC
-public holidays page until the owner ticks it off in the S2a record.
+checked against a printed calendar. The dataset verification and its sources
+are recorded in docs/complaints-app/S2a_record.md.
 """
 
 from datetime import date, timedelta

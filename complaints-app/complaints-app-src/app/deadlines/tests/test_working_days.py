@@ -120,8 +120,8 @@ def test_display_example_final_response_five_days():
 
 def test_year_boundary_with_new_years_day():
     # Tue 29 Dec 2026. Wed 30 d1, Thu 31 d2, Fri 1 Jan holiday, Mon 4 d3,
-    # Tue 5 d4, Wed 6 Jan d5. (Starts on 29 Dec so it does not depend on whether
-    # Mon 28 Dec 2026 is a substitute holiday, which is unverified.)
+    # Tue 5 d4, Wed 6 Jan d5. Monday 28 December 2026 is treated as a working day.
+    # This example starts on 29 December.
     result = add_working_days(date(2026, 12, 29), ACKNOWLEDGEMENT_WORKING_DAYS, HOLIDAYS)
     assert result == date(2027, 1, 6)
 
@@ -276,3 +276,18 @@ def test_datetime_is_rejected_because_it_never_matches_a_holiday_date():
         working_days_remaining(stamp, date(2026, 10, 30), HOLIDAYS)
     with pytest.raises(TypeError):
         working_days_remaining(date(2026, 10, 30), stamp, HOLIDAYS)
+
+
+def test_zero_remaining_does_not_mean_due_today_on_a_weekend():
+    # The S2b countdown must use today > due to determine overdue status.
+    due = date(2026, 11, 20)
+    assert working_days_remaining(date(2026, 11, 20), due, HOLIDAYS) == 0
+    assert working_days_remaining(date(2026, 11, 21), due, HOLIDAYS) == 0
+    assert working_days_remaining(date(2026, 11, 22), due, HOLIDAYS) == 0
+    assert working_days_remaining(date(2026, 11, 23), due, HOLIDAYS) == -1
+
+
+def test_add_working_days_rejects_a_start_date_outside_loaded_years():
+    # R-DATE-02: check the start even when the result would fall in range.
+    with pytest.raises(HolidayRangeError):
+        add_working_days(date(2025, 12, 31), 1, HOLIDAYS)

@@ -4,7 +4,7 @@
 **Branch:** `s2a-deadline-engine`
 **Core Spec / Build Plan:** V1.3.1
 **Database stage:** SQLite (S2a touches no database)
-**Status:** Built and tested in a sandbox (62 new tests pass there). The full suite of test all passed = 197 tests. The smoke test passed and all 22 holiday dates verified. 
+**Status:** S2a is built. The full local suite passed 199 tests after hardening. The smoke test passed and all 22 calendar dates were verified. 
 
 *Format note: S1_record.md was not available when this was written, so the headings are a reasonable guess. Rename or reorder to match S1_record.md.*
 
@@ -55,16 +55,16 @@ A pure working-day module and a version-controlled Irish holiday dataset (Build 
 - Four pre-flight files were not attached (`core/errors.py`, `requirements-dev.txt`, `S1_record.md`, the S1 scan review). Work proceeded on stated assumptions: error base class, record format, scan commands.
 - Test folder has no `__init__.py`, matching the root `tests/` folder; test file names are unique so either convention works.
 
-## 6. Open verification items (owner) --- ALL RESOLVED
+## 6. Holiday verification
 
-1. Whether a substitute public-holiday date applies when 25 and 26 December fall on a weekend (26 Dec 2026 is a Saturday; 25 Dec 2027 is a Saturday and 26 Dec 2027 a Sunday). No substitutes are in the dataset. No S2a test depends on the answer.
-2. The St Brigid's Day rule (believed to be the first Monday in February, or 1 February itself if that is a Friday; unverified).
-3. The first and last Monday rules for the May, June, August and October holidays.
-4. Source: https://www.workplacerelations.ie/en/what_you_should_know/public-holidays
+The calendar uses the Irish statutory holiday dates. A weekend Christmas Day or St Stephen's Day does not automatically make the following Monday a public holiday. Monday 28 December 2026 remains a working day for the deadline engine. The WRC confirms the February rule, the first Mondays in May, June and August, and the last Monday in October.
 
-## 7. Holiday dataset (tick once checked against the WRC page)
+- [Workplace Relations Commission public holidays](https://www.workplacerelations.ie/en/what_you_should_know/public-holidays)
+- [S.I. No. 111 of 2026, regulation 3(1), p. 2](https://www.irishstatutebook.ie/eli/2026/si/111/made/en/pdf#page=2) separately excludes Good Friday from CPC working days.
 
-| Date | Name | Verified against WRC |
+## 7. Verified holiday dataset
+
+| Date | Name | Verified |
 |---|---|---|
 | Thu 1 Jan 2026 | New Year's Day | ☑ |
 | Mon 2 Feb 2026 | St Brigid's Day | ☑ |
@@ -91,9 +91,9 @@ A pure working-day module and a version-controlled Irish holiday dataset (Build 
 
 
 
-## 8. Limitations to record
+## 8. Limitations
 
-- **L-21 (proposed):** the dataset covers 2026 and 2027 only. A complaint whose deadline needs 2028 dates raises `HolidayRangeError` rather than guessing.
+- **L-21:** the dataset covers 2026 and 2027 only. A complaint whose deadline needs 2028 dates raises `HolidayRangeError` rather than guessing.
 
 
 ## 9. Evidence (to be saved by the owner)
@@ -107,3 +107,68 @@ The sandbox had only `config.py`, `app/__init__.py`, `clock.py`, `conftest.py` a
 ## 11. AI assistance
 
 Claude generated the module, dataset, tests, config additions and this record from the Core Spec, Build Plan and the build prompt. The owner reviews, runs and verifies before commit.
+
+## 12. Hardening patch (28 November 2026)
+
+Codex critiqued Claude's files. Claude reviewed Codex's findings and largely agreed and designed the fixes.
+
+- `add_working_days` now checks that the start date is within the loaded years, matching `working_days_remaining`. A regression test covers an unsupported start date immediately before the supported range.
+- A regression test pins the existing countdown behavior for a Friday deadline across the weekend. The docstring explains why a zero count can still mean a deadline has passed.
+- Updated the calendar documentation and test comments to reflect the verified dates and the weekend holiday rule.
+- The full local suite passed **199 tests**, including 64 S2a tests. Bandit found no findings in the deadline source. The app-wide scan reported six existing Low findings with tests excluded.
+
+Carried into S2b:
+
+1. Determine overdue status with `today > due` when displaying the countdown.
+2. Load holidays in one transaction and check the imported dates against the full expected dataset before using a year, including Good Friday and Easter Monday.
+3. Validate audit detail values per action using types, lengths and allowed values. Clarify the config comment to reflect the validation.
+
+
+### Hardening Patch Detailed
+
+Codex reviewed Claudes files for correctness, structure and security and suggested as follows:
+
+**A small correctness pass is worth doing before S2b.** I reviewed `complaints-app-src`, reran the full suite, and got **197 passed**. No files were changed.
+
+|Priority|Finding|File and line|
+|---|---|---|
+|**Medium · Correctness**|**An unsupported start date can slip through.** With the shipped calendar, adding one working day to 31 December 2025 returns 2 January 2026. `add_working_days()` advances the date before checking calendar coverage, so the unsupported start date is never checked. I reproduced this.|[working_days.py (line 59)](C:/Users/blueg/lowcode-project/complaints-app/complaints-app-src/app/deadlines/working_days.py:59)|
+|**Medium · Integration**|**A partial holiday import is treated as a complete year.** `_covered_years()` considers a year covered as soon as it sees one holiday in that year. If S2b loads an incomplete calendar from SQLite, missing holidays will silently count as working days. The shipped calendar does not have this problem. Validate completeness when S2b loads the calendar.|[working_days.py (line 28)](C:/Users/blueg/lowcode-project/complaints-app/complaints-app-src/app/deadlines/working_days.py:28)|
+|**Low · Correctness**|**An overdue deadline can return zero working days.** A Friday deadline checked on Saturday returns `0`, the same count as a deadline due today. That is a valid working-day count, but S2b must compare the dates separately to determine overdue status. The sign of the count alone is insufficient. I reproduced this.|[working_days.py (line 81)](C:/Users/blueg/lowcode-project/complaints-app/complaints-app-src/app/deadlines/working_days.py:81)|
+|**Low · Structure**|**The calendar docstring still says verification is pending.** It also calls weekend substitute dates an open item. Both statements are stale now that all 22 dates are checked and the weekend rule has been resolved.|[holiday_data.py (line 7)](C:/Users/blueg/lowcode-project/complaints-app/complaints-app-src/app/deadlines/holiday_data.py:7)|
+|**Low · Security, inherited from S1**|**The audit allowlist checks keys only.** The docstring says passwords and narrative text cannot be stored, but arbitrary values under permitted keys still reach the database. Current callers supply limited metadata. The risk grows as S2b adds audit events.|[audit/services.py (line 18)](C:/Users/blueg/lowcode-project/complaints-app/complaints-app-src/app/core/audit/services.py:18)|
+
+I’d fix the start-date check and stale docstring in S2a. Handle calendar completeness and overdue status in S2b, where the database loader and countdown are introduced.
+
+Claude critiqued this, largely but not completely agreed and proposed this:
+
+**Short answer: do a small S2a hardening patch before S2b (about 30 minutes), and defer the rest into S2b.** ChatGPT's review is mostly accurate, but it mis-rates two findings. One of its Low findings is the most important one.
+
+I reproduced the two claims it said it reproduced, against your shipped code, and both are real.
+
+|#|Finding|My rating|When|
+|---|---|---|---|
+|1|Start date not range-checked|**Low**, not Medium|Now (consistency fix)|
+|2|Year counted as covered after one holiday|Real, **low risk**|S2b (loader)|
+|3|Overdue shows 0|**Should be higher: the real catch**|Pin it now, fix in S2b|
+|4|Stale docstring|Valid, trivial|Now|
+|5|Audit allowlist checks keys only|Valid, inherited from S1|Start of S2b, certainly before S3|
+
+**1. Start date.** The output is not wrong. Adding one working day to Wed 31 Dec 2025 gives Fri 2 Jan 2026, because Thu 1 Jan is a holiday, so the answer is correct. Every day the function actually examines is range-checked, and 29 Dec 2025 does raise. What is true is an inconsistency: `working_days_remaining` checks both endpoints, but `add_working_days` doesn't check the start. Add one line and one test. I'd call it a consistency fix, not a correctness bug.
+
+**2. Partial year.** This is a fair design weakness, but the exposure is small. `PublicHoliday` is read-only to the app (Core Spec Section 3), and the only writer is the `load-holidays` CLI. So a partial calendar can only come from a failed or partial load. The fix belongs in S2b: load in one transaction, then check each year before use. SC-02 already requires every seeded year to contain Good Friday and Easter Monday, so extend that assertion to the database contents.
+
+**3. Overdue returning 0. This is the one to take seriously.** Friday 20 Nov due, checked on Saturday or Sunday, returns 0, the same as "due today". Monday correctly gives -1. That follows from my own spec (working days after due, up to and including today), and my tests only pinned the same-day case. A handler checking at the weekend would see a missed regulatory deadline as "0 working days", so the count alone cannot give the overdue status. The fix belongs in S2b: overdue status must come from `today > due`, and the countdown must use that comparison. Do two small things now: a docstring warning on `working_days_remaining`, and a test pinning the Saturday and Sunday behaviour, so S2b can't forget it.
+
+**4. Stale docstring.** Fix it now. A marker reading `holiday_data.py` ("not yet verified", "open verification item") against a record saying all 22 dates are ticked will see a documentation integrity problem. The same stale wording is in the `test_holiday_data.py` docstring and possibly the record, so check all three. State the decision instead: no substitute days are listed because none were adopted.
+
+**5. Audit values.** I haven't seen `audit/services.py`, so I can't confirm the line. But the claim fits the comment in `config.py`, which says a "password, hash or narrative cannot be stored by mistake". That is only true for keys, since any value under a permitted key still goes through. S2b adds new audit actions, so add per-action value checks (types, lengths, enumerated values) at the start of S2b, and reword that config comment. Do not leave it until S3, which adds approval comments.
+
+### Proposed patch (on the S2a branch, before merging)
+
+- `add_working_days` checks the start date's coverage, with one test.
+- `working_days_remaining` docstring note, with a test pinning Saturday and Sunday returning 0.
+- Fix the stale docstrings in `holiday_data.py` and `test_holiday_data.py`, and the record if needed.
+- Re-run the suite and bandit. No full new evidence set is needed for a change this size. Note it in the S2a record.
+
+

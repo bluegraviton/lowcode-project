@@ -5,10 +5,9 @@ will copy these rows into the PublicHoliday table; until then the working-day
 functions take ie_holiday_dates() directly.
 
 Good Friday is listed because R-DATE-01 excludes it as a working day, although
-it is not a public holiday. The 2026 and 2027 dates are the project owner's
-starting dataset and are NOT yet verified against the WRC public holidays page
-(see docs/complaints-app/S2a_record.md). No substitute days are listed for
-holidays that fall on a weekend: whether any apply is an open verification item.
+it is not a public holiday. All 22 dates were checked using the sources in
+docs/complaints-app/S2a_record.md. Weekend public holidays keep their calendar
+dates without automatic Monday substitutions.
 """
 
 from datetime import date
