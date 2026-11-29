@@ -22,6 +22,11 @@ Format: `date | decision | reason | consequence`.
 |26 November 2026|Provisioning applies the same limits as the login form (email up to 254 characters, no whitespace-only password)|Accounts could be created that the login form always rejected|Invalid credentials are rejected before an account is created|
 |26 November 2026|Logout does not revoke session cookies already issued (see L-20)|Sessions are stateless signed cookies. Revocation needs server-side state and a migration|Accepted until a later slice. Include this risk in the F-1 STRIDE row|
 |28 November 2026 | Complaint-record retention set at six years from the later of case closure and end of service, rather than from closure alone | Reg. 117(1)(b) anchors the period to the date the firm ceased to provide any financial service; closure alone could be shorter than the statutory minimum. Applying limb (b) to complaint records is an interpretation | The prototype retains everything and records no end-of-service date; a production system would need that date from the policy system. GDPR write-up cites Regs 115(1)(f), (m) and 117(1)(b)|
+|28 November 2026 | Holiday dataset held as a Python module (app/deadlines/holiday_data.py), with S2b's load-holidays copying it into PublicHoliday | Pure, testable, no file or database access in deadlines/ (rule 8.3.3) | Dataset changes are code changes, reviewed in git |
+|28 November 2026 | Covered years are derived from the holiday set passed in; a date in any other year raises HolidayRangeError, and an empty set always raises | R-DATE-02: never assume a working day when data is missing | A complaint needing years beyond the dataset fails loudly instead of miscounting|
+|28 November 2026 | working_days_remaining added to the deadline module | The S2b countdown needs "due in N working days" and "overdue by N" | Countdown text uses one tested function|
+|28 November 2026 | Good Friday stored in the dataset as a non-working day, named as not a public holiday | R-DATE-01 / V-01 treats Good Friday as a separate exclusion | Dataset name field distinguishes it from public holidays|
+|28 November 2026 | Deadline functions reject datetime arguments (TypeError) | A datetime never equals a date, so it would miss every holiday | S2b must convert UTC timestamps to Europe/Dublin dates before calling (R-DATE-02)|
 
 
 
