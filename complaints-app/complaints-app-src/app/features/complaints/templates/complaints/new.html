@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% from "complaints/_form_macros.html" import field %}
+{% block title %}Log a complaint · Complaints App{% endblock %}
+{% block content %}
+<h1 class="h3 mb-3">Log a complaint</h1>
+{% if problems or form.errors %}
+<div class="alert alert-danger" role="alert" id="error-summary">
+  <h2 class="h6">There is a problem</h2>
+  <ul class="mb-0">
+    {% for name, messages in form.errors.items() if name != "csrf_token" %}
+    {% for message in messages %}<li><a href="#{{ name }}">{{ message }}</a></li>{% endfor %}
+    {% endfor %}
+    {% for message in problems %}<li>{{ message }}</li>{% endfor %}
+    {% if form.errors.get("csrf_token") %}<li>The form expired. Reload the page and try again.</li>{% endif %}
+  </ul>
+</div>
+{% endif %}
+<form method="post" action="{{ url_for('complaints.create') }}" novalidate>
+  {{ form.hidden_tag() }}
+  <div class="row g-3">
+    <div class="col-12 col-md-6">{{ field(form.complainant_name) }}</div>
+    <div class="col-12 col-md-6">{{ field(form.complainant_email) }}</div>
+    <div class="col-12 col-md-6">{{ field(form.complainant_phone, required=False) }}</div>
+    <div class="col-12 col-md-6">{{ field(form.received_date, hint="The day the complaint actually arrived. It cannot be changed after it is saved.") }}</div>
+    <div class="col-12 col-md-4">{{ field(form.received_channel) }}</div>
+    <div class="col-12 col-md-4">{{ field(form.product) }}</div>
+    <div class="col-12 col-md-4">{{ field(form.category) }}</div>
+    <div class="col-12">{{ field(form.description) }}</div>
+    <div class="col-12">{{ field(form.receipt_note, required=False) }}</div>
+  </div>
+  <div class="mt-3 d-flex flex-wrap gap-2">
+    {{ form.submit(class_="btn btn-primary") }}
+    <a class="btn btn-outline-secondary" href="{{ url_for('complaints.index') }}">Cancel</a>
+  </div>
+</form>
+{% endblock %}

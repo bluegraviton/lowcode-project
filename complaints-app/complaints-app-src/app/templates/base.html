@@ -14,6 +14,10 @@
     <div class="container py-2 d-flex flex-wrap align-items-center justify-content-between gap-2">
       <span class="fw-semibold">Complaints App</span>
       {% if current_user.is_authenticated %}
+      <nav aria-label="Main" class="d-flex gap-3">
+        <a href="{{ url_for('complaints.index') }}">Complaints</a>
+        {% if can_create_complaints %}<a href="{{ url_for('complaints.new') }}">Log a complaint</a>{% endif %}
+      </nav>
       <form method="post" action="{{ url_for('auth.logout') }}" class="d-flex align-items-center gap-2 mb-0">
         <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
         <span>{{ current_user.name }} ({{ current_user.role_label }})</span>
@@ -28,6 +32,11 @@
     </div>
   </div>
   <main class="container py-4">
+    {% with messages = get_flashed_messages() %}
+    {% for message in messages %}
+    <div class="alert alert-success" role="status">{{ message }}</div>
+    {% endfor %}
+    {% endwith %}
     {% block content %}{% endblock %}
   </main>
 </body>

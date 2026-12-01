@@ -1,0 +1,13 @@
+{% macro field(f, required=True, hint=None) %}
+{% set described = [] %}
+{% if hint %}{% set _ = described.append(f.id ~ "-hint") %}{% endif %}
+{% if f.errors %}{% set _ = described.append(f.id ~ "-error") %}{% endif %}
+<label class="form-label" for="{{ f.id }}">{{ f.label.text }}
+  <span class="{{ 'text-danger' if required else 'text-body-secondary' }}">({{ "required" if required else "optional" }})</span></label>
+{% set attrs = {"class": "form-select" if f.type == "SelectField" else "form-control"} %}
+{% if described %}{% set _ = attrs.update({"aria-describedby": described | join(" ")}) %}{% endif %}
+{% if f.errors %}{% set _ = attrs.update({"aria-invalid": "true"}) %}{% endif %}
+{{ f(**attrs) }}
+{% if hint %}<div class="form-text" id="{{ f.id }}-hint">{{ hint }}</div>{% endif %}
+{% for message in f.errors %}<div class="form-text text-danger" id="{{ f.id }}-error">{{ message }}</div>{% endfor %}
+{% endmacro %}

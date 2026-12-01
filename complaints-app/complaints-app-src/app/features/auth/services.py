@@ -69,6 +69,16 @@ def authenticate(email: str, password: str) -> UserRecord:
     raise AuthenticationFailed()
 
 
+def find_user_by_email(email: str) -> Optional[UserRecord]:
+    """Return the user with this email (trimmed, lower case), or None."""
+    return repository.find_user_by_email(normalise_email(email))
+
+
+def get_user(user_id: int) -> Optional[UserRecord]:
+    """Return the user with this id, active or not, or None."""
+    return repository.get_user(user_id)
+
+
 def get_active_user(user_id: int) -> Optional[UserRecord]:
     """Return the user if they exist and are active, else None (session loader)."""
     user = repository.get_user(user_id)

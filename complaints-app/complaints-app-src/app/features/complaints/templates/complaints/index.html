@@ -1,10 +1,15 @@
 {% extends "base.html" %}
 {% block title %}Complaints · Complaints App{% endblock %}
 {% block content %}
-<h1 class="h3 mb-3">Complaints</h1>
+<div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+  <h1 class="h3 mb-0">Complaints</h1>
+  {% if can_create_complaints %}
+  <a class="btn btn-primary" href="{{ url_for('complaints.new') }}">Log a complaint</a>
+  {% endif %}
+</div>
 <div class="table-responsive">
   <table class="table table-striped align-middle">
-    <caption>Sample complaints (synthetic data), most recently received first.</caption>
+    <caption>Complaints you can see (all data is synthetic), most recently received first.</caption>
     <thead>
       <tr>
         <th scope="col">Reference</th>
@@ -13,18 +18,28 @@
         <th scope="col">Category</th>
         <th scope="col">Status</th>
         <th scope="col">Received</th>
+        <th scope="col">Next deadline</th>
       </tr>
     </thead>
     <tbody>
       {% for row in rows %}
       <tr>
-        <th scope="row" class="text-nowrap">{{ row.reference }}</th>
+        <th scope="row" class="text-nowrap"><a href="{{ url_for('complaints.case', complaint_id=row.id) }}">{{ row.reference }}</a></th>
         <td>{{ row.complainant_name }}</td>
         <td>{{ row.product_label }}</td>
         <td>{{ row.category_label }}</td>
         <td><span class="badge text-bg-secondary">{{ row.status_label }}</span></td>
         <td class="text-nowrap">
-          <time datetime="{{ row.received_date.isoformat() }}">{{ row.received_date.strftime("%d %b %Y") }}</time>
+          <time datetime="{{ row.received_date.isoformat() }}">{{ row.received_date_text }}</time>
+        </td>
+        <td>
+          {% if row.next_deadline %}
+          {{ row.next_deadline.label }},
+          <time datetime="{{ row.next_deadline.due_date.isoformat() }}">{{ row.next_deadline.due_date_text }}</time>
+          {% if row.next_deadline.overdue %}<span class="badge text-bg-danger">Overdue</span>{% endif %}
+          {% else %}
+          <span aria-hidden="true">&mdash;</span><span class="visually-hidden">No open deadline</span>
+          {% endif %}
         </td>
       </tr>
       {% endfor %}

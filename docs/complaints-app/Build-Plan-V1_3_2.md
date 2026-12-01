@@ -201,7 +201,7 @@ Each feature folder has `routes.py`, `services.py`, `repository.py`, `templates/
 2. A feature calls another feature only through that feature's public `services` module, never its models or internals. Shared code lives in `core/`. No circular imports.
 3. `deadlines/` takes dates and returns dates. No database, no clock.
 4. Routes never write an entity directly; the named service writes inside a transaction, and repositories never commit.
-5. **No GET request writes data.**
+5. **GET requests must leave complaint and workflow data unchanged.** A GET request denied by an authorisation check may append a `permission_denied` audit event.
 6. A later slice adds new folders and edits earlier code only at join points: `config.py`, the FEATURES list, new migrations, and public service calls. It never restructures an earlier slice. If it seems to need to, stop and ask.
 7. No string literals for statuses, types or roles in logic.
 8. Services never import `sample_data`, the database session or models; only repositories do. Repository functions keep the same names, arguments and returned field names in every database stage (Section 3.3).
@@ -256,7 +256,7 @@ Each feature folder has `routes.py`, `services.py`, `repository.py`, `templates/
 
 ### 8.9 Prompt header (paste at the start of every session)
 
-> You are building the Complaints App. Read the current **Core Spec** and **Build Plan**; the Core Spec defines what to build. Work only on the current slice: **[slice]**. Current database stage: **[sample data / SQLite / PostgreSQL]**. Follow Build Plan Sections 3.3 and 8: one folder per feature, routes → services → repositories → models, pure deadline functions, all enumerations in `config.py`, a migration for every schema change, no GET writes, tests alongside, rule IDs in tests and comments. Use synthetic data only. Do not add features outside the Core Spec. If anything is ambiguous or the documents conflict, stop and ask me. At the end, list what you built, what you skipped or simplified, and any limitation or decision I should record.
+> You are building the Complaints App. Read the current **Core Spec** and **Build Plan**; the Core Spec defines what to build. Work only on the current slice: **[slice]**. Current database stage: **[sample data / SQLite / PostgreSQL]**. Follow Build Plan Sections 3.3 and 8: one folder per feature, routes → services → repositories → models, pure deadline functions, all enumerations in `config.py`, a migration for every schema change, GET requests leave complaint and workflow data unchanged (see §8.3 for the denial-audit exception), tests alongside, rule IDs in tests and comments. Use synthetic data only. Do not add features outside the Core Spec. If anything is ambiguous or the documents conflict, stop and ask me. At the end, list what you built, what you skipped or simplified, and any limitation or decision I should record.
 
 ## 9. Documents, evidence and demo
 
@@ -299,3 +299,4 @@ A recorded backup of the demo is worthwhile as a fallback but not required.
 | 1.3     | 11 November 2026 | Staged database: S0 on in-memory sample data behind per-feature repository modules, S1 to S2b on SQLite, PostgreSQL from new step M1 (week 8, before S3) because SQLite has no roles or privilege revocation. S0 simplified (virtual environment and `flask run`, no Docker or Alembic); S1 loses audit revocation; D1 moves to week 8; new Section 3.3; rules 8.2 to 8.9 updated; L-18 added; weekly plan re-timed with no slack; hours now about 38 build and 28 documents. |
 | 1.3.1   | 28 November 2026 | Assigned `PublicHoliday` and `load-holidays` to S2b and `ScheduledRun` to S5; S2a holiday dataset is a version-controlled file and the module includes the remaining-or-overdue count; S2b delivered as three commits; work-block batching note (S2a + S2b, M1 + D1, S3 + S4) with checkpoints and pace tests unchanged; L-11 reworded and L-19 added after the Section 11 review (Core Spec 1.3.1). Hours unchanged. |
 | 1.3.2 | 29 November 2026 | Added the rule that tests live in the current slice (update stage-specific tests in the slice that replaces their premise, record each change, tag temporary tests when written) and a stage-sweep line in the slice checklist. Hours unchanged. |
+| 1.3.2 | 1 December 2026 | Clarified the no-GET-write rule in §8.3 and the builder prompt in §8.9. A refused GET may append a permission-denied audit event. |

@@ -1,24 +1,28 @@
-"""Tests for the complaints home page. S1: the page needs a logged-in user."""
+"""Tests for the complaints home page (needs login; S2b: scoped, read from SQLite)."""
 
 from app.config import TestConfig
 from app.features.complaints import repository
+
+REVIEWER = "niamh.kilbride@example.com"
 
 
 def test_home_page_returns_200(handler_client):
     assert handler_client.get("/").status_code == 200
 
 
-def test_home_page_lists_every_sample_complaint(handler_client):
-    html = handler_client.get("/").get_data(as_text=True)
-    complaints = repository.list_complaints()
+def test_home_page_lists_every_sample_complaint(seeded, login_as):
+    # S2b: a reviewer sees every complaint, so the assertion is unchanged.
+    html = login_as(REVIEWER).get("/").get_data(as_text=True)
+    with seeded.app_context():
+        complaints = repository.list_complaints()
     assert complaints
     for complaint in complaints:
         assert complaint.reference in html
         assert complaint.complainant_name in html
 
 
-def test_home_page_shows_status_as_text(handler_client):
-    html = handler_client.get("/").get_data(as_text=True)
+def test_home_page_shows_status_as_text(seeded, login_as):
+    html = login_as(REVIEWER).get("/").get_data(as_text=True)
     for label in ("Logged", "Investigating", "Pending approval", "Approved", "Closed"):
         assert label in html
 

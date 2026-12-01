@@ -6,14 +6,20 @@ token from the rendered form, as a browser would.
 
 import re
 from dataclasses import dataclass
+from datetime import date, datetime, timezone
+from decimal import Decimal
 
 import pytest
 
 from app import create_app
 from app.config import ENV_DATABASE_URL, ROLE_COMPLIANCE, ROLE_HANDLER, TestConfig
-from app.core.db import db
+from app.core.db import db, transaction
+from app.core.holidays import services as holiday_services
 from app.features.auth import services as auth_services
 from app.features.auth.models import User
+from app.features.complaints import repository as complaint_repository
+from app.features.complaints import services as complaint_services
+from app.features.milestones import services as milestone_services
 
 TEST_PASSWORD = "a-long-test-password"
 _TOKEN_PATTERN = re.compile(r'name="csrf_token"[^>]*value="([^"]+)"')
@@ -101,3 +107,87 @@ def handler_client(app, make_user):
 def compliance_client(app, make_user):
     """A client logged in as a compliance reviewer."""
     return _logged_in_client(app, make_user, ROLE_COMPLIANCE, "reviewer@example.com")
+
+
+# --- S2b fixtures: holidays, seeded data, complaints for a given user ----------
+
+
+@pytest.fixture
+def holidays_loaded(app):
+    """The app with the holiday dataset loaded into the database."""
+    with app.app_context():
+        holiday_services.load_holidays()
+    return app
+
+
+@pytest.fixture
+def seeded(holidays_loaded):
+    """The app with holidays, the three sample users and eight sample complaints."""
+    with holidays_loaded.app_context():
+        complaint_services.seed_sample_data(TEST_PASSWORD)
+    return holidays_loaded
+
+
+@pytest.fixture
+def actor_for(app):
+    """Return a function that looks up a user by email as a service actor."""
+
+    def _actor(email):
+        record = auth_services.find_user_by_email(email)
+        assert record is not None, email
+        return record
+
+    return _actor
+
+
+@pytest.fixture
+def login_as(app):
+    """Return a function that logs a seeded or created user in and returns a client."""
+
+    def _login(email, password=TEST_PASSWORD):
+        client = app.test_client()
+        assert log_in(client, email, password).status_code == 302
+        with app.app_context():
+            client.test_user = auth_services.find_user_by_email(email)
+        return client
+
+    return _login
+
+
+@pytest.fixture
+def make_complaint(holidays_loaded):
+    """Return a function that stores a complaint for a handler (fixture only).
+
+    Built from repository and milestone calls, not the intake service, so it
+    can be used before and after the intake service exists.
+    """
+    app = holidays_loaded
+
+    def _make(handler_id, received_date=date(2026, 10, 22), with_milestones=True, **overrides):
+        moment = datetime(2026, 11, 2, 12, 0, tzinfo=timezone.utc)
+        with app.app_context():
+            with transaction():
+                sequence = complaint_repository.next_reference_sequence(received_date.year)
+                values = dict(
+                    reference=f"CMP-{received_date.year}-{sequence:04d}",
+                    handler_id=handler_id, complainant_name="Fixture Person",
+                    complainant_email="fixture.person@example.com", complainant_phone=None,
+                    received_date=received_date, received_channel="email", receipt_note=None,
+                    product="home", category="claims_handling",
+                    description="Fixture: synthetic complaint text.", status="logged",
+                    findings=None, root_cause_category=None, outcome=None,
+                    outcome_rationale=None, redress_amount=Decimal("0.00"), revision=1,
+                    completed_at=None, day40_outcome=None, closed_at=None,
+                    created_at=moment, updated_at=moment,
+                )
+                values.update(overrides)
+                record = complaint_repository.add_complaint(
+                    complaint_repository.NewComplaint(**values)
+                )
+                if with_milestones:
+                    milestone_services.create_intake_milestones(
+                        record.id, received_date, holiday_services.holiday_dates()
+                    )
+            return record
+
+    return _make
