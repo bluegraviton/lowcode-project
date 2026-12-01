@@ -41,6 +41,6 @@ Format: `date | decision | reason | consequence`.
 |29 November 2026|D-12: overdue is decided by `today > due`, never from the working-day count|A missed Friday deadline has a count of 0 on Saturday and Sunday|Text never says "by 0"|
 |29 November 2026|Required-role enforcement now has real uses (`POST /complaints`, `GET /complaints/new`)|The 11 November line said it was proved only by a test route until S2b|SC-07 is partly met; approvals arrive in S3|
 |29 November 2026|The countdown drops the working-day count (keeps dates and status) if the holiday calendar is unusable|A missing calendar must not break the case page|Dates and status stay correct|
-
-
-
+| 1 December 2026 | Case detail looks up the complaint by ID and checks ownership in `get_case`. The list uses a scoped query. | D-2 returns 403 and audits access to an unassigned case, and returns 404 for a missing case. A handler-scoped lookup alone cannot distinguish the two. | Direct-request tests confirm that handlers cannot see other handlers' cases. Repository-level scoping for case detail remains a gap against SC-07. |
+| 1 December 2026 | GET requests must leave complaint and workflow data unchanged. A GET request denied by an authorisation check may append a `permission_denied` audit event. | The Core Spec requires denials to be audited, and D-2 applies this to unassigned cases. | Build Plan §8.3 and the builder prompt record the audit exception. |
+| 1 December 2026 | Record the five independent S2b review findings without a separate hardening patch. | Codex reviewed the application, and Codex and Claude agreed the findings did not block S2b. | Follow-ups are recorded in L-28 to L-30 and the two decisions above. |

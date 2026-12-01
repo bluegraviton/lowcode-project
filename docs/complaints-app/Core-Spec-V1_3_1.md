@@ -360,10 +360,11 @@ Scope is allowed to grow, but only this way: the success criteria in Section 1.4
 | ST-7 | **Handler reassignment and user administration** | 3 | Sections 3.2, 11.3 | Operator CLI first, interface later. |
 | ST-8 | **Case notes** | 2 | Section 11.3 | |
 | ST-9 | **"Next required action" panel** on the case page, naming the earliest unmet obligation (for example "Day-40 notification due in 3 working days; send it unless the final response is sent by day 40") | 3 | None; derived from Section 5 milestones | New logic, so a stretch item, not Must. Gives a clear demo of the two competing clocks. |
+| ST-10 | **Audited contact corrections** (assigned handler only, open case only; correct complainant name, email and phone; mandatory reason; unsent drafts follow the new recipient) | 4 | Sections 3.1, 10.3; related to ST-8 | Adds the first complaint update path: receipt date, reference and deadlines stay locked, and the receipt-date tests are extended, not weakened. The reason is stored in its own table, because audit details hold codes only (L-25). The audit event records field names, never old or new values. Allowed only before a final response is approved, unless S3 defines how a correction invalidates an approval (Section 10.3). Sent messages and history are never edited. Check that the S4 send preview shows the recipient. |
 
 Not planned: page-render catch-up (a GET that writes data), internal staff notices, attachments, webhooks, queues, MFA, password reset.
 
-**Order of attempt:** ST-2, ST-3, ST-9, ST-1 (only with about 8 clear spare hours), ST-4, ST-5 (requires ST-1), ST-6, ST-7, ST-8. IDs are stable labels, not the order. Realistically the plan leaves room for **one or two** items.
+**Order of attempt:** ST-2, ST-3, ST-9, ST-1 (only with about 8 clear spare hours), ST-4, ST-5 (requires ST-1), ST-6, ST-7, ST-8, ST-10. IDs are stable labels, not the order. Realistically the plan leaves room for **one or two** items.
 
 ---
 
@@ -391,3 +392,4 @@ Not planned: page-render catch-up (a GET that writes data), internal staff notic
 | 1.2 | 11 November 2026 | Development is local first; deployment moved from S0 to a separate one-hour step (D1) at the end of week 6; hosting is researched in S0. Build hours now about 37, documents about 29. Success criteria unchanged. |
 | 1.3 | 11 November 2026 | Staged database added (Section 9.1): S0 on in-memory sample data behind repository modules, S1 to S2b on SQLite, PostgreSQL from new step M1 (after S2b, before S3) because SQLite has no roles or privilege revocation. Architecture rule 1 now names repositories. R-SEC-03 built at M1. Deployment step D1 moves to week 8, after M1. Build hours about 38, documents about 28. Success criteria unchanged. |
 | 1.3.1 | 28 November 2026 | Completed the Section 11 source review with regulation and page references. Added the 2026 working-day amendment and official FSPO contact source. Recorded the two adopted conventions.Retention decision recorded (V-12, §10.3, L-11). Scope and success criteria unchanged. |
+| 1.3.1 | 1 December 2026 | Added optional stretch item ST-10 (audited contact corrections) after the S2b review identified that a validly formatted but incorrect email cannot be corrected in the app. See L-27. |

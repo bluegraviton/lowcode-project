@@ -51,6 +51,8 @@ D-1 list stays at `GET /` (`complaints.index`); `GET /complaints/new`, `POST /co
 9. The `forbidden.html` wording changed from "Your role does not allow this action" to "You are not allowed to do this", because a not-assigned denial is not a role problem.
 10. The countdown for the seeded closed complaint 2 shows its day-40 notification as waived "missed" (rule SD-3 / R-CLOSE-03), although its sample `day40_outcome` is `notified_before_outcome`. Seed data keep the sample values; no correspondence is seeded.
 
+11. Codex reviewed S2b for correctness, structure and security and presented five findings: rollback after a populated downgrade (L-28), extra holiday rows (L-29), case detail lookup outside repository scoping (decision log, 1 December 2026), denial auditing on GET requests (decision log, 1 December 2026), and partial seed failures (L-30). Claude confirmed the rollback issue on a seeded database. Codex and Claude agreed that none of the findings justified a separate S2b hardening patch, so I recorded the findings and their follow-ups in the project documentation.
+
 ## 6. Existing tests changed
 
 | Test file | Before | After | Why |
