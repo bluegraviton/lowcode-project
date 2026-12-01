@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+{% set badge = {"open": "text-bg-secondary", "due_today": "text-bg-warning", "overdue": "text-bg-danger",
+                "done_on_time": "text-bg-success", "done_late": "text-bg-warning", "waived": "text-bg-secondary"} %}
+{% macro recorded(value) %}{% if value %}{{ value }}{% else %}<span class="text-body-secondary">Not yet recorded</span>{% endif %}{% endmacro %}
+{% block title %}{{ case.reference }} · Complaints App{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+  <h1 class="h3 mb-0">{{ case.reference }}</h1>
+  <span class="badge text-bg-secondary">{{ case.status_label }}</span>
+</div>
+
+<section class="mb-4" aria-labelledby="details-heading">
+  <h2 class="h5" id="details-heading">Complaint</h2>
+  <dl class="row">
+    <dt class="col-sm-3">Assigned handler</dt><dd class="col-sm-9">{{ case.handler_name }}</dd>
+    <dt class="col-sm-3">Date received</dt>
+    <dd class="col-sm-9"><time datetime="{{ case.received_date.isoformat() }}">{{ case.received_date_text }}</time> ({{ case.channel_label }})</dd>
+    <dt class="col-sm-3">Receipt note</dt><dd class="col-sm-9">{{ recorded(case.receipt_note) }}</dd>
+    <dt class="col-sm-3">Complainant</dt><dd class="col-sm-9">{{ case.complainant_name }}</dd>
+    <dt class="col-sm-3">Email</dt><dd class="col-sm-9 text-break">{{ case.complainant_email }}</dd>
+    <dt class="col-sm-3">Phone</dt><dd class="col-sm-9">{{ recorded(case.complainant_phone) }}</dd>
+    <dt class="col-sm-3">Product</dt><dd class="col-sm-9">{{ case.product_label }}</dd>
+    <dt class="col-sm-3">Category</dt><dd class="col-sm-9">{{ case.category_label }}</dd>
+    <dt class="col-sm-3">Description</dt><dd class="col-sm-9 text-break">{{ case.description }}</dd>
+  </dl>
+</section>
+
+<section class="mb-4" aria-labelledby="deadlines-heading">
+  <h2 class="h5" id="deadlines-heading">Deadlines</h2>
+  <div class="table-responsive">
+    <table class="table align-middle">
+      <caption>Deadlines for {{ case.reference }}. Due dates stay visible after a deadline is completed.</caption>
+      <thead>
+        <tr>
+          <th scope="col">Deadline</th>
+          <th scope="col">Due</th>
+          <th scope="col">Working days</th>
+          <th scope="col">Status</th>
+          <th scope="col">Next action</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for row in case.deadlines %}
+        <tr>
+          <th scope="row">{{ row.label }}</th>
+          <td class="text-nowrap"><time datetime="{{ row.due_date.isoformat() }}">{{ row.due_date_text }}</time></td>
+          <td>{{ row.working_days_text }}</td>
+          <td>
+            <span class="badge {{ badge[row.status_code] }}">{{ row.status_label }}</span>
+            <div>{{ row.headline }}</div>
+          </td>
+          <td>{{ row.next_action or "None" }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="mb-4" aria-labelledby="investigation-heading">
+  <h2 class="h5" id="investigation-heading">Investigation (read only)</h2>
+  <dl class="row">
+    <dt class="col-sm-3">Findings</dt><dd class="col-sm-9 text-break">{{ recorded(case.findings) }}</dd>
+    <dt class="col-sm-3">Root cause</dt><dd class="col-sm-9">{{ recorded(case.root_cause_label) }}</dd>
+    <dt class="col-sm-3">Outcome</dt><dd class="col-sm-9">{{ recorded(case.outcome_label) }}</dd>
+    <dt class="col-sm-3">Rationale</dt><dd class="col-sm-9 text-break">{{ recorded(case.outcome_rationale) }}</dd>
+    <dt class="col-sm-3">Redress</dt><dd class="col-sm-9">{{ recorded(case.redress_text) }}</dd>
+  </dl>
+</section>
+
+<section class="mb-4" aria-labelledby="drafts-heading">
+  <h2 class="h5" id="drafts-heading">Acknowledgement draft</h2>
+  {% for draft in case.drafts %}
+  <dl class="row">
+    <dt class="col-sm-3">To</dt><dd class="col-sm-9 text-break">{{ draft.recipient_email }}</dd>
+    <dt class="col-sm-3">Subject</dt><dd class="col-sm-9">{{ draft.subject }}</dd>
+    <dt class="col-sm-3">Status</dt><dd class="col-sm-9"><span class="badge text-bg-secondary">{{ draft.status_label }}</span></dd>
+  </dl>
+  <details>
+    <summary>Show the message</summary>
+    <div class="border rounded p-3 mt-2 text-break">
+      {% for paragraph in draft.body.split("\n\n") %}
+      <p>{% for line in paragraph.split("\n") %}{{ line }}{% if not loop.last %}<br>{% endif %}{% endfor %}</p>
+      {% endfor %}
+    </div>
+  </details>
+  {% else %}
+  <p class="text-body-secondary">No draft yet.</p>
+  {% endfor %}
+</section>
+
+<p><a href="{{ url_for('complaints.index') }}">Back to the complaints list</a></p>
+{% endblock %}

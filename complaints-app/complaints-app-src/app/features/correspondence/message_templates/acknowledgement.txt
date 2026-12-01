@@ -1,0 +1,29 @@
+Subject: Acknowledgement of your complaint $reference
+
+$notice
+
+Dear $complainant_name,
+
+Reference: $reference
+Date received: $received_date
+
+Thank you for your complaint. We have received it and this letter acknowledges it.
+
+Your complaint as we understand it:
+
+$description
+
+How we will deal with your complaint:
+- We will update you in writing at least every $update_days working days while we investigate.
+- We aim to resolve your complaint within $notify_days working days of receiving it. If it is still unresolved then, we will tell you when to expect an answer.
+- We will send you our final response within $final_days working days of completing our investigation.
+- This acknowledgement is sent within $ack_days working days of receiving your complaint.
+
+Your contact for this complaint: $contact_name
+
+If you are not satisfied with how we handle your complaint, or with our final response, you may refer it to the Financial Services and Pensions Ombudsman:
+
+$fspo_name
+$fspo_address
+Telephone: $fspo_phone
+Website: $fspo_website

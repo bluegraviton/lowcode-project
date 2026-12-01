@@ -1,4 +1,8 @@
-"""Cross-cutting rule: GET requests do not change the data (Build Plan 8.3.5)."""
+"""Cross-cutting rule: GET requests do not change the data (Build Plan 8.3.5).
+
+S2b: snapshots cover every table, and routes with path parameters are
+exercised with real ids. A parameter name that is not mapped fails loudly.
+"""
 
 import copy
 
@@ -7,54 +11,69 @@ from sqlalchemy import select
 from app import sample_data
 from app.core.audit.models import AuditEvent
 from app.core.db import db
+from app.core.holidays.models import PublicHoliday
 from app.features.auth.models import User
-from app.features.complaints import repository
+from app.features.complaints.models import Complaint
+from app.features.correspondence.models import Correspondence
+from app.features.milestones.models import Milestone
+
+TABLE_MODELS = (User, AuditEvent, Complaint, Milestone, Correspondence, PublicHoliday)
 
 
-def get_routes_without_arguments(app) -> list[str]:
-    return sorted(
-        rule.rule
+def get_rules(app):
+    """Every GET rule except Flask's built-in static route (it serves files only)."""
+    return [
+        rule
         for rule in app.url_map.iter_rules()
-        if "GET" in rule.methods and not rule.arguments
+        if "GET" in rule.methods and rule.endpoint != "static"
+    ]
+
+
+def concrete_path(rule, path_values: dict) -> str:
+    """Build a real path for a rule, failing loudly for an unmapped parameter."""
+    unknown = sorted(set(rule.arguments) - set(path_values))
+    assert not unknown, (
+        f"{rule.rule} has path parameters {unknown} with no sample value: "
+        "add them to the mapping in this test"
     )
+    _, path = rule.build({name: path_values[name] for name in rule.arguments}, append_unknown=False)
+    return path
 
 
 def table_snapshot(app):
-    """Every row of the users and audit tables, as plain tuples."""
+    """Every row of every table, as plain tuples."""
     with app.app_context():
-        users = db.session.execute(select(User).order_by(User.id)).scalars().all()
-        events = db.session.execute(select(AuditEvent).order_by(AuditEvent.id)).scalars().all()
-        return (
-            [(u.id, u.email, u.password_hash, u.role, u.active, u.created_at) for u in users],
-            [(e.id, e.action, e.actor_id, e.change_details, e.created_at) for e in events],
-        )
+        snapshot = {}
+        for model in TABLE_MODELS:
+            columns = [c.key for c in model.__table__.columns]
+            rows = db.session.execute(select(model).order_by(model.id)).scalars().all()
+            snapshot[model.__tablename__] = [tuple(getattr(r, c) for c in columns) for r in rows]
+        return snapshot
 
 
-def test_get_requests_do_not_change_the_data(app, handler_client):
-    paths = get_routes_without_arguments(app)
+def test_get_requests_do_not_change_the_data(app, handler_client, make_complaint):
+    complaint = make_complaint(handler_client.test_user.id)  # assigned to the logged-in handler
+    path_values = {"complaint_id": complaint.id}
+    paths = [concrete_path(rule, path_values) for rule in get_rules(app)]
     assert "/" in paths and "/health" in paths and "/login" in paths
 
     raw_before = copy.deepcopy((sample_data.USERS, sample_data.COMPLAINTS))
-    records_before = repository.list_complaints()
     tables_before = table_snapshot(app)
-    assert tables_before[0]  # the logged-in user exists, so the check is not vacuous
+    assert tables_before["users"] and tables_before["complaints"]  # not vacuous
+    assert tables_before["milestones"] and tables_before["public_holidays"]
 
     for path in paths:
-        assert handler_client.get(path).status_code == 200
+        assert handler_client.get(path).status_code == 200, path
 
     assert (sample_data.USERS, sample_data.COMPLAINTS) == raw_before
-    assert repository.list_complaints() == records_before
     assert table_snapshot(app) == tables_before
 
 
-def test_every_get_route_is_covered(app):
-    # Flask's built-in static route takes a path argument; it serves files only.
-    uncovered = sorted(
-        rule.rule
-        for rule in app.url_map.iter_rules()
-        if "GET" in rule.methods and rule.arguments and rule.endpoint != "static"
-    )
-    assert uncovered == [], (
-        "GET routes with path parameters are not exercised by the no-write "
-        f"test; extend it before adding them: {uncovered}"
-    )
+def test_the_case_routes_are_among_those_checked(app):
+    rules = {rule.rule for rule in get_rules(app)}
+    assert {"/complaints/new", "/complaints/<int:complaint_id>"} <= rules
+
+
+def test_every_path_parameter_has_a_sample_value(app):
+    names = {name for rule in get_rules(app) for name in rule.arguments}
+    assert names <= {"complaint_id"}, f"map these parameters in the tests: {names}"

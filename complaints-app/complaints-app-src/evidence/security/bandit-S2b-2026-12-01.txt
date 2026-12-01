@@ -1,0 +1,104 @@
+Run started:2026-12-01 21:09:13.135679+00:00
+
+Test results:
+>> Issue: [B105:hardcoded_password_string] Possible hardcoded password: 'bad_password'
+   Severity: Low   Confidence: Medium
+   CWE: CWE-259 (https://cwe.mitre.org/data/definitions/259.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b105_hardcoded_password_string.html
+   Location: app\config.py:156:26
+155	LOGIN_FAIL_UNKNOWN_EMAIL = "unknown_email"
+156	LOGIN_FAIL_BAD_PASSWORD = "bad_password"
+157	LOGIN_FAIL_INACTIVE = "inactive_user"
+
+--------------------------------------------------
+>> Issue: [B105:hardcoded_password_string] Possible hardcoded password: 'SECRET_KEY'
+   Severity: Low   Confidence: Medium
+   CWE: CWE-259 (https://cwe.mitre.org/data/definitions/259.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b105_hardcoded_password_string.html
+   Location: app\config.py:277:17
+276	# --- Environment variable names (values are never stored in code) -------------
+277	ENV_SECRET_KEY = "SECRET_KEY"
+278	ENV_DATABASE_URL = "DATABASE_URL"
+
+--------------------------------------------------
+>> Issue: [B105:hardcoded_password_string] Possible hardcoded password: 'test-only-key-not-a-secret'
+   Severity: Low   Confidence: Medium
+   CWE: CWE-259 (https://cwe.mitre.org/data/definitions/259.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b105_hardcoded_password_string.html
+   Location: app\config.py:301:17
+300	    TESTING = True
+301	    SECRET_KEY = "test-only-key-not-a-secret"
+
+--------------------------------------------------
+>> Issue: [B105:hardcoded_password_string] Possible hardcoded password: 'None'
+   Severity: Low   Confidence: Medium
+   CWE: CWE-259 (https://cwe.mitre.org/data/definitions/259.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b105_hardcoded_password_string.html
+   Location: app\sample_data.py:53:8
+52	        "email": "aoife.marlowe@example.com",
+53	        "password_hash": None,
+54	        "role": ROLE_HANDLER,
+55	        "active": True,
+56	        "created_at": _utc(2026, 1, 5),
+57	    },
+58	    {
+59	        "id": 2,
+60	        "name": "Cathal Reddin",
+61	        "email": "cathal.reddin@example.com",
+62	        "password_hash": None,
+
+--------------------------------------------------
+>> Issue: [B105:hardcoded_password_string] Possible hardcoded password: 'None'
+   Severity: Low   Confidence: Medium
+   CWE: CWE-259 (https://cwe.mitre.org/data/definitions/259.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b105_hardcoded_password_string.html
+   Location: app\sample_data.py:62:8
+61	        "email": "cathal.reddin@example.com",
+62	        "password_hash": None,
+63	        "role": ROLE_HANDLER,
+64	        "active": True,
+65	        "created_at": _utc(2026, 1, 5),
+66	    },
+67	    {
+68	        "id": 3,
+69	        "name": "Niamh Kilbride",
+70	        "email": "niamh.kilbride@example.com",
+71	        "password_hash": None,
+
+--------------------------------------------------
+>> Issue: [B105:hardcoded_password_string] Possible hardcoded password: 'None'
+   Severity: Low   Confidence: Medium
+   CWE: CWE-259 (https://cwe.mitre.org/data/definitions/259.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b105_hardcoded_password_string.html
+   Location: app\sample_data.py:71:8
+70	        "email": "niamh.kilbride@example.com",
+71	        "password_hash": None,
+72	        "role": ROLE_COMPLIANCE,
+73	        "active": True,
+74	        "created_at": _utc(2026, 1, 5),
+75	    },
+76	]
+77	
+78	# Defaults for fields that are not yet applicable to a complaint.
+79	_NOT_YET = {
+80	    "complainant_phone": None,
+
+--------------------------------------------------
+
+Code scanned:
+	Total lines of code: 2490
+	Total lines skipped (#nosec): 0
+	Total potential issues skipped due to specifically being disabled (e.g., #nosec BXXX): 0
+
+Run metrics:
+	Total issues (by severity):
+		Undefined: 0
+		Low: 6
+		Medium: 0
+		High: 0
+	Total issues (by confidence):
+		Undefined: 0
+		Low: 0
+		Medium: 6
+		High: 0
+Files skipped (0):

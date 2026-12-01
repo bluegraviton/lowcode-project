@@ -11,14 +11,13 @@ from app.core.db import UTCDateTime, db
 class AuditEvent(db.Model):
     """One append-only audit entry.
 
-    complaint_id is a plain integer until S2b creates the complaints table;
-    S2b adds the foreign key in a migration.
+    complaint_id is a foreign key to complaints.id (added by migration 0002).
     """
 
     __tablename__ = "audit_events"
 
     id: Mapped[int] = mapped_column(primary_key=True)
-    complaint_id: Mapped[int | None] = mapped_column(index=True)
+    complaint_id: Mapped[int | None] = mapped_column(ForeignKey("complaints.id"), index=True)
     actor_id: Mapped[int | None] = mapped_column(ForeignKey("users.id"))
     action: Mapped[str] = mapped_column()
     change_details: Mapped[dict] = mapped_column(db.JSON)

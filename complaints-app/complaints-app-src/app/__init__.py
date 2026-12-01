@@ -8,7 +8,7 @@ from flask import Flask
 from app import cli
 from app.config import ENV_COOKIE_SECURE, ENV_SECRET_KEY, Config
 from app.core.db import database_url, db
-from app.features import auth, complaints, health
+from app.features import auth, complaints, correspondence, health, milestones
 
 # The single place features are registered. Adding a feature means one new
 # folder under app/features plus one line here.
@@ -16,6 +16,8 @@ FEATURES = [
     health,
     auth,
     complaints,
+    milestones,
+    correspondence,
 ]
 
 _TRUE_VALUES = ("1", "true", "yes")

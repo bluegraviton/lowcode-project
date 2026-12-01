@@ -1,4 +1,4 @@
-"""Synthetic sample data for slice S0.
+"""Synthetic sample data, loaded into the database by the seed command (S2b).
 
 Everything here is invented: fictional names, example.com addresses, no real
 people, firms or addresses. Field names match the User and Complaint tables in
@@ -90,8 +90,9 @@ _NOT_YET = {
     "closed_at": None,
 }
 
-# NOTE: all dates below are approximate, chosen relative to 11 November 2026.
-# They are recalculated once the deadline engine exists (slice S2a).
+# NOTE: all dates below are fixed and were chosen relative to 11 November 2026.
+# They do not move, so the deadlines of seeded complaints drift into overdue
+# as real time passes (limitation L-23).
 COMPLAINTS = [
     {  # Closed; final response sent by day 40.
         **_NOT_YET,
