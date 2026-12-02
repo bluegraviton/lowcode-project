@@ -12,7 +12,9 @@ class PublicHoliday(db.Model):
     """One non-working day in a named calendar. Unique on (date, calendar)."""
 
     __tablename__ = "public_holidays"
-    __table_args__ = (UniqueConstraint("date", "calendar", name="uq_public_holidays_date_calendar"),)
+    __table_args__ = (
+        UniqueConstraint("date", "calendar", name="uq_public_holidays_date_calendar"),
+    )
 
     id: Mapped[int] = mapped_column(primary_key=True)
     date: Mapped[dt.date] = mapped_column()

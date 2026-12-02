@@ -113,17 +113,19 @@ def test_load_writes_one_audit_event_with_counts(app):
     with app.app_context():
         services.load_holidays()
         services.load_holidays()
-        events = db.session.execute(
-            select(AuditEvent).order_by(AuditEvent.id)
-        ).scalars().all()
+        events = db.session.execute(select(AuditEvent).order_by(AuditEvent.id)).scalars().all()
         assert [(e.action, e.actor_id, e.complaint_id) for e in events] == [
             (ACTION_HOLIDAYS_LOADED, None, None)
         ] * 2
         assert events[0].change_details == {
-            "calendar": HOLIDAY_CALENDAR_IE, "inserted": 22, "already_present": 0,
+            "calendar": HOLIDAY_CALENDAR_IE,
+            "inserted": 22,
+            "already_present": 0,
         }
         assert events[1].change_details == {
-            "calendar": HOLIDAY_CALENDAR_IE, "inserted": 0, "already_present": 22,
+            "calendar": HOLIDAY_CALENDAR_IE,
+            "inserted": 0,
+            "already_present": 22,
         }
 
 

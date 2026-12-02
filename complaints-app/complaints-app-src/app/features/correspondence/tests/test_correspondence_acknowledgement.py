@@ -28,9 +28,12 @@ def complaint(make_complaint, make_user):
 
 def create(app, complaint, **overrides):
     values = dict(
-        complaint_id=complaint.id, reference="CMP-2026-0042",
-        complainant_name="Test Person", complainant_email="person@example.com",
-        received_date=date(2026, 10, 22), description="The windscreen claim was refused.",
+        complaint_id=complaint.id,
+        reference="CMP-2026-0042",
+        complainant_name="Test Person",
+        complainant_email="person@example.com",
+        received_date=date(2026, 10, 22),
+        description="The windscreen claim was refused.",
         contact_name="Aoife Marlowe",
     )
     values.update(overrides)
@@ -88,9 +91,13 @@ def test_the_stored_row_matches_the_returned_record(app, complaint):
 def test_creating_a_draft_does_not_commit(app, complaint):  # A-2
     with app.app_context():
         services.create_acknowledgement_draft(
-            complaint_id=complaint.id, reference="CMP-2026-0042",
-            complainant_name="T", complainant_email="t@example.com",
-            received_date=date(2026, 10, 22), description="d", contact_name="C",
+            complaint_id=complaint.id,
+            reference="CMP-2026-0042",
+            complainant_name="T",
+            complainant_email="t@example.com",
+            received_date=date(2026, 10, 22),
+            description="d",
+            contact_name="C",
         )
         db.session.rollback()
         assert repository.list_for_complaint(complaint.id) == []

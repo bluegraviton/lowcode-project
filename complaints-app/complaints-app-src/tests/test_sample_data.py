@@ -95,7 +95,6 @@ def test_an_old_and_a_near_day_40_investigation_are_included():
     old_open = [
         c
         for c in COMPLAINTS
-        if c["status"] == config.STATUS_INVESTIGATING
-        and c["received_date"] <= date(2026, 9, 16)
+        if c["status"] == config.STATUS_INVESTIGATING and c["received_date"] <= date(2026, 9, 16)
     ]
     assert len(old_open) >= 2

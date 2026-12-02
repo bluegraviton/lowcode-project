@@ -29,13 +29,9 @@ def test_a_naive_datetime_is_refused():
 
 
 def test_local_today_follows_a_patched_clock_now(monkeypatch):
-    monkeypatch.setattr(
-        clock, "now", lambda: datetime(2026, 6, 30, 23, 30, tzinfo=timezone.utc)
-    )
+    monkeypatch.setattr(clock, "now", lambda: datetime(2026, 6, 30, 23, 30, tzinfo=timezone.utc))
     assert clock.local_today() == date(2026, 7, 1)
-    monkeypatch.setattr(
-        clock, "now", lambda: datetime(2026, 11, 11, 12, 0, tzinfo=timezone.utc)
-    )
+    monkeypatch.setattr(clock, "now", lambda: datetime(2026, 11, 11, 12, 0, tzinfo=timezone.utc))
     assert clock.local_today() == date(2026, 11, 11)
 
 

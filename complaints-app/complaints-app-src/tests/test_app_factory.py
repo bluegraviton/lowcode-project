@@ -20,9 +20,7 @@ def test_factory_registers_every_feature(app):
 
 def test_every_feature_folder_is_in_the_features_list():
     folders = {
-        p.name
-        for p in FEATURES_DIR.iterdir()
-        if p.is_dir() and (p / "__init__.py").exists()
+        p.name for p in FEATURES_DIR.iterdir() if p.is_dir() and (p / "__init__.py").exists()
     }
     assert folders == {feature_name(f) for f in FEATURES}
 

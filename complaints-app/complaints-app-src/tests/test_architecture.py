@@ -34,7 +34,11 @@ def data_store_imports(source: str) -> list[str]:
     found = []
     for name in sorted(imported_names(source)):
         parts = name.split(".")
-        if "models" in parts or name in SESSION_OBJECTS or parts[0] in {"sqlalchemy", "flask_sqlalchemy"}:
+        if (
+            "models" in parts
+            or name in SESSION_OBJECTS
+            or parts[0] in {"sqlalchemy", "flask_sqlalchemy"}
+        ):
             found.append(name)
     return found
 
@@ -63,13 +67,10 @@ def test_only_repository_files_import_sample_data():
     importers = {
         path
         for path in APP_DIR.rglob("*.py")
-        if path.name != SAMPLE_DATA_FILE
-        and imports_sample_data(path.read_text(encoding="utf-8"))
+        if path.name != SAMPLE_DATA_FILE and imports_sample_data(path.read_text(encoding="utf-8"))
     }
     assert importers, "scan found no importers; the scanner may be broken"
-    offenders = sorted(
-        str(p.relative_to(APP_DIR)) for p in importers if p.name != REPOSITORY_FILE
-    )
+    offenders = sorted(str(p.relative_to(APP_DIR)) for p in importers if p.name != REPOSITORY_FILE)
     assert offenders == []
 
 

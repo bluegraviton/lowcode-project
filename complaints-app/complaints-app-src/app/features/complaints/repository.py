@@ -136,7 +136,7 @@ def next_reference_sequence(year: int) -> int:
     ).scalars()
     highest = 0
     for reference in references:
-        tail = reference[len(prefix):]
+        tail = reference[len(prefix) :]
         if tail.isdigit():
             highest = max(highest, int(tail))
     return highest + 1

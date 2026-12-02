@@ -30,6 +30,7 @@ HOLIDAYS = ie_holiday_dates()
 
 # --- Milestone offsets (V-02, V-03, V-04, V-06) --------------------------------
 
+
 def test_milestone_offsets_match_the_regulation_summary():
     # V-02 acknowledge 5, V-03 updates every 20, V-04/V-05 day 40, V-06 final 5.
     assert ACKNOWLEDGEMENT_WORKING_DAYS == 5
@@ -39,6 +40,7 @@ def test_milestone_offsets_match_the_regulation_summary():
 
 
 # --- A. Worked examples (SC-02 fixtures, Core Spec Section 5) --------------------
+
 
 def test_worked_example_october_holiday_r_date_02():
     # Thu 22 Oct 2026. Fri 23 d1, Mon 26 holiday, Tue 27 d2, Wed 28 d3,
@@ -55,6 +57,7 @@ def test_worked_example_good_friday_and_easter_monday_r_date_02():
 
 
 # --- B. is_working_day (R-DATE-01) -------------------------------------------------
+
 
 @pytest.mark.parametrize(
     "day",
@@ -88,6 +91,7 @@ def test_working_days_r_date_01(day):
 
 # --- C. Day of receipt excluded (R-DATE-02, V-09) -----------------------------------
 
+
 @pytest.mark.parametrize(
     ("received", "expected"),
     [
@@ -117,6 +121,7 @@ def test_display_example_final_response_five_days():
 
 
 # --- D. Year boundary (SC-02) ----------------------------------------------------------
+
 
 def test_year_boundary_with_new_years_day():
     # Tue 29 Dec 2026. Wed 30 d1, Thu 31 d2, Fri 1 Jan holiday, Mon 4 d3,
@@ -182,6 +187,7 @@ def test_remaining_around_the_day_40_due_date(today, expected):
 
 # --- F. working_days_remaining (feeds the S2b countdown text) ---------------------------
 
+
 @pytest.mark.parametrize(
     ("today", "due", "expected"),
     [
@@ -213,6 +219,7 @@ def test_round_trip_consistency_check_not_an_independent_check():
 
 
 # --- G. Range errors and bad input (R-DATE-02) --------------------------------------------
+
 
 def test_add_beyond_loaded_years_raises_not_guesses():
     # Thu 30 Dec 2027: the next day to examine after Fri 31 Dec is in 2028,

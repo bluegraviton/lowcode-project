@@ -99,8 +99,10 @@ def create_seed_milestones(
     and every other open milestone is waived as R-CLOSE-03 describes.
     """
     due = dict(intake_due_dates(receipt_date, holidays))
-    plan = [(kind, due[kind], acknowledged_at if kind == MILESTONE_ACKNOWLEDGEMENT else None)
-            for kind, _ in _INTAKE]
+    plan = [
+        (kind, due[kind], acknowledged_at if kind == MILESTONE_ACKNOWLEDGEMENT else None)
+        for kind, _ in _INTAKE
+    ]
     if investigation_completed_at is not None:
         final_due = add_working_days(
             clock.local_date(investigation_completed_at), FINAL_RESPONSE_WORKING_DAYS, holidays
@@ -114,8 +116,14 @@ def create_seed_milestones(
             waived_reason = waiver_reason(due_date, clock.local_date(closed_at))
         records.append(
             repository.add_milestone(
-                complaint_id, kind, MILESTONE_FIRST_SEQUENCE, due_date, created_at,
-                completed_at=completed_at, waived_at=waived_at, waived_reason=waived_reason,
+                complaint_id,
+                kind,
+                MILESTONE_FIRST_SEQUENCE,
+                due_date,
+                created_at,
+                completed_at=completed_at,
+                waived_at=waived_at,
+                waived_reason=waived_reason,
             )
         )
     return records
@@ -175,7 +183,9 @@ def _working_days_between(today: date, due: date, holidays: frozenset[date] | No
         return None
 
 
-def _describe(record: MilestoneRecord, today: date, holidays: frozenset[date] | None) -> CountdownRow:
+def _describe(
+    record: MilestoneRecord, today: date, holidays: frozenset[date] | None
+) -> CountdownRow:
     """Build the countdown text of one milestone (R-DATE-02, D-12).
 
     Overdue means today is after the due date. The working-day count is used
@@ -203,7 +213,9 @@ def _describe(record: MilestoneRecord, today: date, holidays: frozenset[date] | 
             status = COUNTDOWN_OVERDUE
             by = f" by {_days(-count)}" if count is not None and count < 0 else ""
             headline = f"{label} overdue{by} \u2014 was due {due_text}"
-            working_days_text = f"{_days(-count)} overdue" if count is not None and count < 0 else "Overdue"
+            working_days_text = (
+                f"{_days(-count)} overdue" if count is not None and count < 0 else "Overdue"
+            )
         elif today == record.due_date:
             status = COUNTDOWN_DUE_TODAY
             headline = f"{label} due today \u2014 {due_text}"
@@ -214,10 +226,18 @@ def _describe(record: MilestoneRecord, today: date, holidays: frozenset[date] | 
             headline = f"{label} due{within} \u2014 {due_text}"
             working_days_text = f"{_days(count)} left" if count is not None else "\u2014"
     return CountdownRow(
-        milestone_id=record.id, type=record.type, label=label, due_date=record.due_date,
-        due_date_text=due_text, completed_date=completed, completed_date_text=completed_text,
-        status_code=status, status_label=COUNTDOWN_STATUS_LABELS[status], headline=headline,
-        working_days_text=working_days_text, next_action=next_action,
+        milestone_id=record.id,
+        type=record.type,
+        label=label,
+        due_date=record.due_date,
+        due_date_text=due_text,
+        completed_date=completed,
+        completed_date_text=completed_text,
+        status_code=status,
+        status_label=COUNTDOWN_STATUS_LABELS[status],
+        headline=headline,
+        working_days_text=working_days_text,
+        next_action=next_action,
     )
 
 
@@ -238,9 +258,15 @@ def next_deadlines(complaint_ids: list[int]) -> dict[int, NextDeadline | None]:
     today = clock.local_today()
     result: dict[int, NextDeadline | None] = dict.fromkeys(complaint_ids)
     for record in repository.list_for_complaints(list(complaint_ids)):  # earliest due first
-        if record.completed_at is None and record.waived_at is None and result[record.complaint_id] is None:
+        if (
+            record.completed_at is None
+            and record.waived_at is None
+            and result[record.complaint_id] is None
+        ):
             result[record.complaint_id] = NextDeadline(
-                label=MILESTONE_LABELS[record.type], due_date=record.due_date,
-                due_date_text=format_date(record.due_date), overdue=today > record.due_date,
+                label=MILESTONE_LABELS[record.type],
+                due_date=record.due_date,
+                due_date_text=format_date(record.due_date),
+                overdue=today > record.due_date,
             )
     return result

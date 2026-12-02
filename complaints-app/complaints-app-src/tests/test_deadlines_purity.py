@@ -76,8 +76,7 @@ def test_the_deadline_package_files_exist_so_the_scan_is_not_vacuous():
 
 def test_deadline_modules_import_only_dates_and_themselves():
     offenders = {
-        path.name: disallowed_imports(path.read_text(encoding="utf-8"))
-        for path in module_files()
+        path.name: disallowed_imports(path.read_text(encoding="utf-8")) for path in module_files()
     }
     assert {name: found for name, found in offenders.items() if found} == {}
 

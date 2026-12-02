@@ -1,6 +1,5 @@
 """Audit service: records events, never changes or removes them (SC-06)."""
 
-
 from app.config import AUDIT_DETAIL_KEYS, AUDIT_LIST_MAX_ITEMS, AUDIT_VALUE_MAX_LENGTH
 from app.core import clock
 from app.core.audit import repository

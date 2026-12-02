@@ -19,14 +19,29 @@ NOW = datetime(2026, 11, 20, 12, 0, tzinfo=timezone.utc)
 
 def new(handler_id, reference="CMP-2026-0001", **overrides):
     values = dict(
-        reference=reference, handler_id=handler_id, complainant_name="Test Person",
-        complainant_email="person@example.com", complainant_phone=None,
-        received_date=date(2026, 11, 2), received_channel="email", receipt_note=None,
-        product="home", category="claims_handling", description="Synthetic text.",
-        status="logged", findings=None, root_cause_category=None, outcome=None,
-        outcome_rationale=None, redress_amount=Decimal("0.00"), revision=1,
-        completed_at=None, day40_outcome=None, closed_at=None,
-        created_at=NOW, updated_at=NOW,
+        reference=reference,
+        handler_id=handler_id,
+        complainant_name="Test Person",
+        complainant_email="person@example.com",
+        complainant_phone=None,
+        received_date=date(2026, 11, 2),
+        received_channel="email",
+        receipt_note=None,
+        product="home",
+        category="claims_handling",
+        description="Synthetic text.",
+        status="logged",
+        findings=None,
+        root_cause_category=None,
+        outcome=None,
+        outcome_rationale=None,
+        redress_amount=Decimal("0.00"),
+        revision=1,
+        completed_at=None,
+        day40_outcome=None,
+        closed_at=None,
+        created_at=NOW,
+        updated_at=NOW,
     )
     values.update(overrides)
     return NewComplaint(**values)
@@ -42,10 +57,14 @@ def test_add_then_get_round_trips_every_field(app, make_user):
     handler = make_user()
     with app.app_context():
         with transaction():
-            added = repository.add_complaint(new(
-                handler.id, complainant_phone="0870000000", receipt_note="Phoned the desk",
-                redress_amount=Decimal("75.50"),
-            ))
+            added = repository.add_complaint(
+                new(
+                    handler.id,
+                    complainant_phone="0870000000",
+                    receipt_note="Phoned the desk",
+                    redress_amount=Decimal("75.50"),
+                )
+            )
         found = repository.get_complaint(added.id)
     assert found == added
     assert isinstance(found, Complaint)
@@ -87,9 +106,14 @@ def test_list_complaints_returns_all_and_the_handler_filter_returns_own(app, mak
             repository.add_complaint(new(second.id, "CMP-2026-0002"))
             repository.add_complaint(new(first.id, "CMP-2026-0003"))
         assert [c.reference for c in repository.list_complaints()] == [
-            "CMP-2026-0001", "CMP-2026-0002", "CMP-2026-0003"]
+            "CMP-2026-0001",
+            "CMP-2026-0002",
+            "CMP-2026-0003",
+        ]
         assert [c.reference for c in repository.list_complaints_for_handler(first.id)] == [
-            "CMP-2026-0001", "CMP-2026-0003"]
+            "CMP-2026-0001",
+            "CMP-2026-0003",
+        ]
         assert repository.list_complaints_for_handler(9999) == []
 
 

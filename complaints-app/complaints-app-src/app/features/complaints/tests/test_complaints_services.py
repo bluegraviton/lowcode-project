@@ -39,7 +39,10 @@ def test_known_complaints_show_expected_text(seeded, actor_for):
     by_reference = {row.reference: row for row in rows}
     first = by_reference["CMP-2026-0001"]
     assert (first.status_label, first.product_label, first.category_label) == (
-        "Closed", "Home insurance", "Claims handling")
+        "Closed",
+        "Home insurance",
+        "Claims handling",
+    )
     assert by_reference["CMP-2026-0008"].status_label == "Logged"
 
 

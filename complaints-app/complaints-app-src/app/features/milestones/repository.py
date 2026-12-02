@@ -26,10 +26,16 @@ class MilestoneRecord:
 
 def _to_record(row: Milestone) -> MilestoneRecord:
     return MilestoneRecord(
-        id=row.id, complaint_id=row.complaint_id, type=row.type, sequence=row.sequence,
-        due_date=row.due_date, completed_at=row.completed_at,
+        id=row.id,
+        complaint_id=row.complaint_id,
+        type=row.type,
+        sequence=row.sequence,
+        due_date=row.due_date,
+        completed_at=row.completed_at,
         completed_correspondence_id=row.completed_correspondence_id,
-        waived_at=row.waived_at, waived_reason=row.waived_reason, created_at=row.created_at,
+        waived_at=row.waived_at,
+        waived_reason=row.waived_reason,
+        created_at=row.created_at,
     )
 
 
@@ -45,8 +51,13 @@ def add_milestone(
 ) -> MilestoneRecord:
     """Add one milestone to the session and return it. The caller commits."""
     row = Milestone(
-        complaint_id=complaint_id, type=type, sequence=sequence, due_date=due_date,
-        created_at=created_at, completed_at=completed_at, waived_at=waived_at,
+        complaint_id=complaint_id,
+        type=type,
+        sequence=sequence,
+        due_date=due_date,
+        created_at=created_at,
+        completed_at=completed_at,
+        waived_at=waived_at,
         waived_reason=waived_reason,
     )
     db.session.add(row)

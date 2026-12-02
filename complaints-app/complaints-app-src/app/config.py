@@ -191,8 +191,7 @@ MILESTONE_NEXT_ACTIONS = {
     MILESTONE_ACKNOWLEDGEMENT: "Send the acknowledgement.",
     MILESTONE_PROGRESS_UPDATE: "Send a progress update.",
     MILESTONE_UNRESOLVED_NOTIFICATION: (
-        "Day-40 notification still required: send it unless the final response "
-        "is sent by day 40."
+        "Day-40 notification still required: send it unless the final response is sent by day 40."
     ),
     MILESTONE_FINAL_RESPONSE: "Send the approved final response.",
 }
@@ -224,8 +223,18 @@ COUNTDOWN_STATUS_LABELS = {
 
 # English month names, so dates print the same on every platform and locale.
 MONTH_NAMES = (
-    "January", "February", "March", "April", "May", "June",
-    "July", "August", "September", "October", "November", "December",
+    "January",
+    "February",
+    "March",
+    "April",
+    "May",
+    "June",
+    "July",
+    "August",
+    "September",
+    "October",
+    "November",
+    "December",
 )
 
 # --- Correspondence (Core Spec Section 6) -------------------------------------

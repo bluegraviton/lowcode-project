@@ -1,6 +1,5 @@
 """Flask-Login and CSRF wiring: the session user and the user loader (R-SEC-01)."""
 
-
 from flask_login import LoginManager, UserMixin
 from flask_wtf import CSRFProtect
 

@@ -48,9 +48,15 @@ def add_draft(
 ) -> CorrespondenceRecord:
     """Add one message with no authorisation or send data to the session. The caller commits."""
     row = Correspondence(
-        complaint_id=complaint_id, message_type=message_type, recipient_type=recipient_type,
-        recipient_email=recipient_email, subject=subject, body=body,
-        template_version=template_version, status=status, created_at=created_at,
+        complaint_id=complaint_id,
+        message_type=message_type,
+        recipient_type=recipient_type,
+        recipient_email=recipient_email,
+        subject=subject,
+        body=body,
+        template_version=template_version,
+        status=status,
+        created_at=created_at,
     )
     db.session.add(row)
     db.session.flush()

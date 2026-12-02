@@ -96,20 +96,14 @@ def provision_user(name: str, email: str, role: str, password: str) -> UserRecor
     if role not in ROLES:
         raise ValidationFailed(f"Role must be one of: {', '.join(ROLES)}.")
     if len(password) < PASSWORD_MIN_LENGTH:
-        raise ValidationFailed(
-            f"Password must be at least {PASSWORD_MIN_LENGTH} characters."
-        )
+        raise ValidationFailed(f"Password must be at least {PASSWORD_MIN_LENGTH} characters.")
     if not password.strip():
         raise ValidationFailed("Password must not be only spaces.")
     with transaction():
         if repository.find_user_by_email(email):
             raise ValidationFailed("A user with that email already exists.")
-        user = repository.add_user(
-            name, email, generate_password_hash(password), role, clock.now()
-        )
-        audit.record_event(
-            ACTION_USER_PROVISIONED, None, None, {"user_id": user.id, "role": role}
-        )
+        user = repository.add_user(name, email, generate_password_hash(password), role, clock.now())
+        audit.record_event(ACTION_USER_PROVISIONED, None, None, {"user_id": user.id, "role": role})
     return user
 
 

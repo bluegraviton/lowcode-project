@@ -10,7 +10,9 @@ from app.core.errors import CaseNotFound, PermissionDenied
 from app.features.complaints import repository, services
 
 H1, H2, REVIEWER = (
-    "aoife.marlowe@example.com", "cathal.reddin@example.com", "niamh.kilbride@example.com",
+    "aoife.marlowe@example.com",
+    "cathal.reddin@example.com",
+    "niamh.kilbride@example.com",
 )
 
 
@@ -34,7 +36,9 @@ def test_a_handler_opens_their_own_case(seeded, login_as):
     assert login_as(H1).get(f"/complaints/{ids['CMP-2026-0001']}").status_code == 200
 
 
-def test_a_handler_opening_another_handlers_case_gets_403_and_an_audit_event(seeded, login_as):  # SC-07
+def test_a_handler_opening_another_handlers_case_gets_403_and_an_audit_event(
+    seeded, login_as
+):  # SC-07
     ids = case_ids(seeded)
     other = login_as(H2)
     response = other.get(f"/complaints/{ids['CMP-2026-0001']}")  # direct request
@@ -42,8 +46,11 @@ def test_a_handler_opening_another_handlers_case_gets_403_and_an_audit_event(see
     html = response.get_data(as_text=True)
     assert "Declan Furlong" not in html and "CMP-2026-0001" not in html
     assert denials(seeded) == [
-        (other.test_user.id, ids["CMP-2026-0001"],
-         {"actor_role": "handler", "reason": DENIAL_NOT_ASSIGNED}),
+        (
+            other.test_user.id,
+            ids["CMP-2026-0001"],
+            {"actor_role": "handler", "reason": DENIAL_NOT_ASSIGNED},
+        ),
     ]
 
 
@@ -72,7 +79,10 @@ def test_get_case_service_raises_typed_errors(seeded, actor_for):
             services.get_case(actor_for(H2), ids["CMP-2026-0001"])
         with pytest.raises(CaseNotFound):
             services.get_case(actor_for(H1), 9999)
-        assert services.get_case(actor_for(REVIEWER), ids["CMP-2026-0001"]).reference == "CMP-2026-0001"
+        assert (
+            services.get_case(actor_for(REVIEWER), ids["CMP-2026-0001"]).reference
+            == "CMP-2026-0001"
+        )
 
 
 def test_get_case_does_not_write_on_success(seeded, actor_for):

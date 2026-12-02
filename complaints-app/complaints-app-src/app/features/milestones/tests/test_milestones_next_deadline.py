@@ -21,10 +21,16 @@ def test_the_earliest_open_milestone_is_reported(app, make_complaint, make_user,
     with app.app_context():
         found = services.next_deadlines([complaint.id])[complaint.id]
     assert (found.label, found.due_date, found.due_date_text, found.overdue) == (
-        "Acknowledgement", date(2026, 11, 13), "13 November 2026", False)
+        "Acknowledgement",
+        date(2026, 11, 13),
+        "13 November 2026",
+        False,
+    )
 
 
-def test_overdue_is_by_date_so_a_weekend_after_a_friday_is_overdue(app, make_complaint, make_user, monkeypatch):
+def test_overdue_is_by_date_so_a_weekend_after_a_friday_is_overdue(
+    app, make_complaint, make_user, monkeypatch
+):
     complaint = make_complaint(make_user().id, received_date=date(2026, 11, 6))
     at(monkeypatch, 2026, 11, 14)  # Saturday after the Friday deadline
     with app.app_context():
@@ -39,7 +45,8 @@ def test_completed_and_waived_milestones_are_skipped(app, make_complaint, make_u
     at(monkeypatch, 2026, 11, 20)
     with app.app_context():
         db.session.execute(
-            update(Milestone).where(Milestone.type == "acknowledgement")
+            update(Milestone)
+            .where(Milestone.type == "acknowledgement")
             .values(completed_at=datetime(2026, 11, 12, 9, 0, tzinfo=timezone.utc))
         )
         db.session.commit()
@@ -52,13 +59,17 @@ def test_no_open_milestone_gives_none(app, make_complaint, make_user, monkeypatc
     at(monkeypatch, 2026, 11, 20)
     with app.app_context():
         db.session.execute(
-            update(Milestone).values(waived_at=datetime(2026, 11, 19, 9, 0, tzinfo=timezone.utc),
-                                      waived_reason="missed"))
+            update(Milestone).values(
+                waived_at=datetime(2026, 11, 19, 9, 0, tzinfo=timezone.utc), waived_reason="missed"
+            )
+        )
         db.session.commit()
         assert services.next_deadlines([complaint.id]) == {complaint.id: None}
 
 
-def test_a_complaint_without_milestones_gives_none_and_empty_input_is_empty(app, make_complaint, make_user):
+def test_a_complaint_without_milestones_gives_none_and_empty_input_is_empty(
+    app, make_complaint, make_user
+):
     complaint = make_complaint(make_user().id, with_milestones=False)
     with app.app_context():
         assert services.next_deadlines([complaint.id]) == {complaint.id: None}

@@ -31,9 +31,7 @@ def _secret_key(app: Flask) -> str:
     key = app.config.get("SECRET_KEY") or os.environ.get(ENV_SECRET_KEY)
     if key:
         return key
-    app.logger.warning(
-        "SECRET_KEY is not set: using a random key; sessions reset on restart."
-    )
+    app.logger.warning("SECRET_KEY is not set: using a random key; sessions reset on restart.")
     return secrets.token_hex(32)
 
 

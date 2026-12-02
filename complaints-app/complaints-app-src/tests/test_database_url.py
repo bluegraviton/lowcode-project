@@ -24,9 +24,7 @@ def instance_dir(tmp_path, monkeypatch):
     return folder
 
 
-def test_relative_sqlite_path_becomes_absolute_in_the_instance_folder(
-    instance_dir, monkeypatch
-):
+def test_relative_sqlite_path_becomes_absolute_in_the_instance_folder(instance_dir, monkeypatch):
     monkeypatch.setenv(ENV_DATABASE_URL, "sqlite:///relative.db")
     url = database_url()
     assert Path(make_url(url).database) == instance_dir / "relative.db"
@@ -38,9 +36,7 @@ def test_default_database_is_in_the_instance_folder(instance_dir, monkeypatch):
     assert Path(make_url(database_url()).database) == instance_dir / "complaints.db"
 
 
-def test_absolute_memory_and_other_urls_are_left_alone(
-    instance_dir, monkeypatch, tmp_path
-):
+def test_absolute_memory_and_other_urls_are_left_alone(instance_dir, monkeypatch, tmp_path):
     absolute = f"sqlite:///{(tmp_path / 'abs.db').as_posix()}"
     for url in (
         absolute,

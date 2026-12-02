@@ -40,9 +40,7 @@ def get_user(user_id: int) -> UserRecord | None:
 
 def find_user_by_email(email: str) -> UserRecord | None:
     """Return the user with this (already normalised) email, or None."""
-    user = db.session.execute(
-        db.select(User).where(User.email == email)
-    ).scalar_one_or_none()
+    user = db.session.execute(db.select(User).where(User.email == email)).scalar_one_or_none()
     return _to_record(user) if user else None
 
 

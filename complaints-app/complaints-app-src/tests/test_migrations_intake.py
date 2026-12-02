@@ -54,11 +54,19 @@ def user_row(connection, email="h@example.com"):
 
 def complaint_values(handler_id, **overrides):
     values = dict(
-        reference="CMP-2026-0001", handler_id=handler_id,
-        complainant_name="N", complainant_email="n@example.com",
-        received_date=date(2026, 11, 2), received_channel="email",
-        product="home", category="claims_handling", description="d",
-        status="logged", revision=1, created_at=UTC_NOW, updated_at=UTC_NOW,
+        reference="CMP-2026-0001",
+        handler_id=handler_id,
+        complainant_name="N",
+        complainant_email="n@example.com",
+        received_date=date(2026, 11, 2),
+        received_channel="email",
+        product="home",
+        category="claims_handling",
+        description="d",
+        status="logged",
+        revision=1,
+        created_at=UTC_NOW,
+        updated_at=UTC_NOW,
     )
     values.update(overrides)
     return values
@@ -106,8 +114,11 @@ def test_a_database_at_0001_with_a_user_upgrades_without_losing_it(tmp_path, mon
         user_id = user_row(connection)
         connection.execute(
             AuditEvent.__table__.insert().values(
-                action="user_provisioned", actor_id=None, complaint_id=None,
-                change_details={"user_id": user_id, "role": "handler"}, created_at=UTC_NOW,
+                action="user_provisioned",
+                actor_id=None,
+                complaint_id=None,
+                change_details={"user_id": user_id, "role": "handler"},
+                created_at=UTC_NOW,
             )
         )
     command.upgrade(config, "head")
@@ -122,8 +133,11 @@ def test_audit_events_complaint_id_is_a_foreign_key(migrated):  # SC-06 groundwo
         with pytest.raises(IntegrityError):
             connection.execute(
                 AuditEvent.__table__.insert().values(
-                    action="complaint_created", actor_id=None, complaint_id=999,
-                    change_details={"reference": "CMP-2026-0001"}, created_at=UTC_NOW,
+                    action="complaint_created",
+                    actor_id=None,
+                    complaint_id=999,
+                    change_details={"reference": "CMP-2026-0001"},
+                    created_at=UTC_NOW,
                 )
             )
 
@@ -133,8 +147,11 @@ def test_audit_events_may_still_have_no_complaint(migrated):
     with engine.begin() as connection:
         connection.execute(
             AuditEvent.__table__.insert().values(
-                action="login_failed", actor_id=None, complaint_id=None,
-                change_details={}, created_at=UTC_NOW,
+                action="login_failed",
+                actor_id=None,
+                complaint_id=None,
+                change_details={},
+                created_at=UTC_NOW,
             )
         )
 
@@ -149,7 +166,9 @@ def test_reference_is_unique_and_handler_is_required(migrated):
     with engine.begin() as connection:
         with pytest.raises(IntegrityError):
             connection.execute(
-                insert(Complaint.__table__).values(complaint_values(None, reference="CMP-2026-0002"))
+                insert(Complaint.__table__).values(
+                    complaint_values(None, reference="CMP-2026-0002")
+                )
             )
 
 
@@ -189,7 +208,9 @@ def test_complaint_nullable_enumerations_accept_null(migrated):
         handler = user_row(connection)
         connection.execute(
             insert(Complaint.__table__).values(
-                complaint_values(handler, outcome=None, root_cause_category=None, day40_outcome=None)
+                complaint_values(
+                    handler, outcome=None, root_cause_category=None, day40_outcome=None
+                )
             )
         )
 
@@ -207,8 +228,11 @@ def test_redress_and_revision_have_defaults(migrated):
 
 def milestone_values(complaint_id, **overrides):
     values = dict(
-        complaint_id=complaint_id, type="acknowledgement", sequence=1,
-        due_date=date(2026, 11, 9), created_at=UTC_NOW,
+        complaint_id=complaint_id,
+        type="acknowledgement",
+        sequence=1,
+        due_date=date(2026, 11, 9),
+        created_at=UTC_NOW,
     )
     values.update(overrides)
     return values
@@ -270,9 +294,15 @@ def test_milestone_needs_an_existing_complaint_and_correspondence(migrated):
 
 def correspondence_values(complaint_id, **overrides):
     values = dict(
-        complaint_id=complaint_id, message_type="acknowledgement",
-        recipient_type="complainant", recipient_email="n@example.com",
-        subject="s", body="b", template_version="v1", status="draft", created_at=UTC_NOW,
+        complaint_id=complaint_id,
+        message_type="acknowledgement",
+        recipient_type="complainant",
+        recipient_email="n@example.com",
+        subject="s",
+        body="b",
+        template_version="v1",
+        status="draft",
+        created_at=UTC_NOW,
     )
     values.update(overrides)
     return values
@@ -282,7 +312,9 @@ def test_correspondence_accepts_a_draft_with_no_transport(migrated):
     engine, _, _ = migrated
     with engine.begin() as connection:
         complaint_id = make_complaint_row(connection)
-        connection.execute(insert(Correspondence.__table__).values(correspondence_values(complaint_id)))
+        connection.execute(
+            insert(Correspondence.__table__).values(correspondence_values(complaint_id))
+        )
 
 
 @pytest.mark.parametrize(

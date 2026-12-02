@@ -41,19 +41,23 @@ class ComplaintForm(FlaskForm):
         "Complainant phone", validators=[Optional(), Length(max=PHONE_MAX_LENGTH)]
     )
     received_date = DateField(
-        "Date received", format="%Y-%m-%d",
+        "Date received",
+        format="%Y-%m-%d",
         validators=[InputRequired("Enter the date the complaint was received.")],
     )
     received_channel = SelectField(
-        "How it was received", choices=_choices(CHANNEL_LABELS),
+        "How it was received",
+        choices=_choices(CHANNEL_LABELS),
         validators=[InputRequired("Choose how the complaint was received.")],
     )
     product = SelectField(
-        "Product", choices=_choices(PRODUCT_LABELS),
+        "Product",
+        choices=_choices(PRODUCT_LABELS),
         validators=[InputRequired("Choose the product.")],
     )
     category = SelectField(
-        "Category", choices=_choices(CATEGORY_LABELS),
+        "Category",
+        choices=_choices(CATEGORY_LABELS),
         validators=[InputRequired("Choose the category.")],
     )
     description = TextAreaField(

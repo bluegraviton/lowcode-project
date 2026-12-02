@@ -58,9 +58,7 @@ def test_password_cannot_be_given_as_an_argument(app):
 def test_writes_a_user_provisioned_audit_event_without_actor(app):
     run(app, *base_args())
     _, events = users_and_events(app)
-    assert events == [
-        (ACTION_USER_PROVISIONED, None, {"user_id": 1, "role": ROLE_HANDLER})
-    ]
+    assert events == [(ACTION_USER_PROVISIONED, None, {"user_id": 1, "role": ROLE_HANDLER})]
     assert PASSWORD not in str(events)
 
 
@@ -91,12 +89,8 @@ def test_mismatched_confirmation_is_asked_again_and_only_a_confirmed_password_is
 ):
     # Click re-asks after a mismatch. The input holds a complete second attempt,
     # so the command never waits for more typing.
-    typed = (
-        "first-attempt-password\nsomething-else-entirely\n" f"{PASSWORD}\n{PASSWORD}\n"
-    )
-    result = app.test_cli_runner().invoke(
-        args=["provision-user", *base_args()], input=typed
-    )
+    typed = f"first-attempt-password\nsomething-else-entirely\n{PASSWORD}\n{PASSWORD}\n"
+    result = app.test_cli_runner().invoke(args=["provision-user", *base_args()], input=typed)
     assert result.exit_code == 0
     assert "do not match" in result.output
     users, _ = users_and_events(app)
@@ -105,9 +99,7 @@ def test_mismatched_confirmation_is_asked_again_and_only_a_confirmed_password_is
     assert not check_password_hash(users[0][2], "first-attempt-password")
 
 
-@pytest.mark.parametrize(
-    "name,email", [("   ", "a@example.com"), ("A B", "not-an-email")]
-)
+@pytest.mark.parametrize("name,email", [("   ", "a@example.com"), ("A B", "not-an-email")])
 def test_rejects_a_blank_name_or_bad_email(app, name, email):
     result = run(app, "--name", name, "--email", email, "--role", ROLE_HANDLER)
     assert result.exit_code != 0

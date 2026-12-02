@@ -15,9 +15,7 @@ bp = Blueprint("complaints", __name__, template_folder="templates")
 @bp.get("/")
 def index():
     """Show the complaints the signed-in user may see (SC-07)."""
-    return render_template(
-        "complaints/index.html", rows=services.list_complaint_rows(current_user)
-    )
+    return render_template("complaints/index.html", rows=services.list_complaint_rows(current_user))
 
 
 def _render_form(form: ComplaintForm, problems: list[str], status: int):

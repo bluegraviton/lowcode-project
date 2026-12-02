@@ -33,7 +33,9 @@ def test_other_keys_are_refused_and_nothing_is_stored(app, key):
     with app.app_context():
         with pytest.raises(ValueError) as error:
             with transaction():
-                services.record_event(ACTION_LOGIN_FAILED, None, None, {"reason": "x", key: secret_value})
+                services.record_event(
+                    ACTION_LOGIN_FAILED, None, None, {"reason": "x", key: secret_value}
+                )
         assert key in str(error.value)
         assert secret_value not in str(error.value)
         assert db.session.execute(select(AuditEvent)).first() is None
