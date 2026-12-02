@@ -60,7 +60,7 @@ def test_literal_good_friday_and_easter_monday_dates_v_01():
 
 
 def test_good_friday_entries_say_they_are_not_public_holidays_v_01():
-    names = {day: name for day, name in IE_PUBLIC_HOLIDAYS}
+    names = dict(IE_PUBLIC_HOLIDAYS)
     assert "Good Friday" in names[date(2026, 4, 3)]
     assert "Good Friday" in names[date(2027, 3, 26)]
     assert "Easter Monday" in names[date(2026, 4, 6)]

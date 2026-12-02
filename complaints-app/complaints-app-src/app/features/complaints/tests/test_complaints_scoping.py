@@ -7,8 +7,8 @@ from app.features.complaints import services
 HANDLER_1 = "aoife.marlowe@example.com"
 HANDLER_2 = "cathal.reddin@example.com"
 REVIEWER = "niamh.kilbride@example.com"
-ODD = {"CMP-2026-000%d" % n for n in (1, 3, 5, 7)}
-EVEN = {"CMP-2026-000%d" % n for n in (2, 4, 6, 8)}
+ODD = {f"CMP-2026-000{n}" for n in (1, 3, 5, 7)}
+EVEN = {f"CMP-2026-000{n}" for n in (2, 4, 6, 8)}
 
 
 def refs_in(html):
