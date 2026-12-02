@@ -20,6 +20,7 @@ from app.config import (
     RECEIPT_NOTE_MAX_LENGTH,
 )
 
+
 def _choices(labels: dict[str, str]) -> list[SelectChoice]:
     """A leading "Choose" option, then one choice per config label."""
     return [SelectChoice("", "Choose\u2026"), *(SelectChoice(v, t) for v, t in labels.items())]

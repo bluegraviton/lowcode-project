@@ -7,8 +7,8 @@ from sqlalchemy import select
 
 from app import create_app
 from app.config import (
-    ENV_COOKIE_SECURE,
     EMAIL_MAX_LENGTH,
+    ENV_COOKIE_SECURE,
     IDLE_TIMEOUT_MINUTES,
     PASSWORD_MIN_LENGTH,
     ROLE_HANDLER,

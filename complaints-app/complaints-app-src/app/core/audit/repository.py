@@ -4,7 +4,6 @@ Do not add update, delete or merge functions here. A test enforces this.
 """
 
 from datetime import datetime
-from typing import Optional
 
 from app.core.audit.models import AuditEvent
 from app.core.db import db
@@ -12,8 +11,8 @@ from app.core.db import db
 
 def add_event(
     action: str,
-    actor_id: Optional[int],
-    complaint_id: Optional[int],
+    actor_id: int | None,
+    complaint_id: int | None,
     change_details: dict,
     created_at: datetime,
 ) -> None:

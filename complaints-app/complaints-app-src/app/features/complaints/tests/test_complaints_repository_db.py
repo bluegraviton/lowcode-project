@@ -9,7 +9,7 @@ from decimal import Decimal
 
 import pytest
 
-from app.core.db import db, transaction
+from app.core.db import transaction
 from app.core.errors import DuplicateReference
 from app.features.complaints import repository
 from app.features.complaints.repository import Complaint, NewComplaint

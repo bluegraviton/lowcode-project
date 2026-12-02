@@ -7,6 +7,7 @@ from alembic import command
 from alembic.config import Config as AlembicConfig
 from sqlalchemy import inspect
 from sqlalchemy.engine import make_url
+
 from app import create_app
 from app.config import ENV_DATABASE_URL, TestConfig
 from app.core import db as core_db

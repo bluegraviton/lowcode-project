@@ -1,8 +1,7 @@
 """Cross-cutting checks on the application factory and FEATURES list."""
 
-from pathlib import Path
-
 import logging
+from pathlib import Path
 
 from app import FEATURES, create_app
 from app.config import ENV_SECRET_KEY, Config, TestConfig

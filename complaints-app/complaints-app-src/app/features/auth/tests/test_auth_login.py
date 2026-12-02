@@ -16,7 +16,6 @@ from app.core.db import db
 from conftest import TEST_PASSWORD, log_in
 
 
-
 def failed_events(app):
     with app.app_context():
         rows = db.session.execute(select(AuditEvent)).scalars().all()

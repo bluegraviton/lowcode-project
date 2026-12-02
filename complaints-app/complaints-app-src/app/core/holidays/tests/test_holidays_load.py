@@ -1,6 +1,6 @@
 """Holiday loader and calendar checks (SC-02, R-DATE-01, R-DATE-02, D-4)."""
 
-from datetime import date, datetime, timezone
+from datetime import date
 
 import pytest
 from sqlalchemy import delete, select

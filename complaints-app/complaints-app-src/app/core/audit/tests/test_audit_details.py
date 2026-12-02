@@ -5,9 +5,9 @@ from sqlalchemy import select
 
 from app.config import (
     ACTION_LOGIN_FAILED,
+    ACTION_USER_PROVISIONED,
     AUDIT_ACTIONS,
     AUDIT_DETAIL_KEYS,
-    ACTION_USER_PROVISIONED,
 )
 from app.core.audit import services
 from app.core.audit.models import AuditEvent
@@ -20,7 +20,7 @@ def test_every_action_has_an_allowed_key_list():
 
 @pytest.mark.parametrize("action", AUDIT_ACTIONS)
 def test_allowed_keys_are_accepted(app, action):
-    details = {key: 1 for key in AUDIT_DETAIL_KEYS[action]}
+    details = dict.fromkeys(AUDIT_DETAIL_KEYS[action], 1)
     with app.app_context():
         with transaction():
             services.record_event(action, None, None, details)

@@ -11,12 +11,25 @@ from sqlalchemy import select
 
 from app.config import (
     ACTION_COMPLAINT_CREATED,
+    STATUS_APPROVED,
+    STATUS_CLOSED,
+    STATUS_INVESTIGATING,
+    STATUS_LOGGED,
+    STATUS_PENDING_APPROVAL,
+    WAIVER_MISSED,
+    WAIVER_NOT_APPLICABLE,
+)
+from app.config import (
     MILESTONE_ACKNOWLEDGEMENT as ACK,
+)
+from app.config import (
     MILESTONE_FINAL_RESPONSE as FINAL,
+)
+from app.config import (
     MILESTONE_PROGRESS_UPDATE as PROGRESS,
+)
+from app.config import (
     MILESTONE_UNRESOLVED_NOTIFICATION as NOTICE,
-    STATUS_APPROVED, STATUS_CLOSED, STATUS_INVESTIGATING, STATUS_LOGGED,
-    STATUS_PENDING_APPROVAL, WAIVER_MISSED, WAIVER_NOT_APPLICABLE,
 )
 from app.core.audit.models import AuditEvent
 from app.core.db import db

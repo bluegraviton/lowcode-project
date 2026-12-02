@@ -3,7 +3,7 @@
 import pytest
 from sqlalchemy import select
 
-from app.config import ACTION_PERMISSION_DENIED, DENIAL_NOT_ASSIGNED, ROLE_COMPLIANCE
+from app.config import ACTION_PERMISSION_DENIED, DENIAL_NOT_ASSIGNED
 from app.core.audit.models import AuditEvent
 from app.core.db import db
 from app.core.errors import CaseNotFound, PermissionDenied

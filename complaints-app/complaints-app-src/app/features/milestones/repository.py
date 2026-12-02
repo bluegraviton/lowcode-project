@@ -3,7 +3,6 @@
 import datetime as dt
 from dataclasses import dataclass
 from datetime import datetime
-from typing import Optional
 
 from app.core.db import db
 from app.features.milestones.models import Milestone
@@ -18,10 +17,10 @@ class MilestoneRecord:
     type: str
     sequence: int
     due_date: dt.date
-    completed_at: Optional[datetime]
-    completed_correspondence_id: Optional[int]
-    waived_at: Optional[datetime]
-    waived_reason: Optional[str]
+    completed_at: datetime | None
+    completed_correspondence_id: int | None
+    waived_at: datetime | None
+    waived_reason: str | None
     created_at: datetime
 
 
@@ -40,9 +39,9 @@ def add_milestone(
     sequence: int,
     due_date: dt.date,
     created_at: datetime,
-    completed_at: Optional[datetime] = None,
-    waived_at: Optional[datetime] = None,
-    waived_reason: Optional[str] = None,
+    completed_at: datetime | None = None,
+    waived_at: datetime | None = None,
+    waived_reason: str | None = None,
 ) -> MilestoneRecord:
     """Add one milestone to the session and return it. The caller commits."""
     row = Milestone(

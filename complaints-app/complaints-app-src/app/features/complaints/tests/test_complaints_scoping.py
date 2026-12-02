@@ -2,7 +2,6 @@
 
 import re
 
-from app.features.auth import services as auth_services
 from app.features.complaints import services
 
 HANDLER_1 = "aoife.marlowe@example.com"

@@ -16,10 +16,10 @@ from sqlalchemy.exc import IntegrityError
 from app import create_app  # noqa: F401  (importing the app registers every model)
 from app.config import ENV_DATABASE_URL
 from app.core.audit.models import AuditEvent
+from app.core.holidays.models import PublicHoliday
 from app.features.complaints.models import Complaint
 from app.features.correspondence.models import Correspondence
 from app.features.milestones.models import Milestone
-from app.core.holidays.models import PublicHoliday
 
 ROOT = Path(__file__).resolve().parent.parent
 NEW_TABLES = {"complaints", "milestones", "correspondence", "public_holidays"}
@@ -71,7 +71,7 @@ def test_there_is_one_head_and_it_is_0002(migrated):
 
 def test_upgrade_head_creates_the_new_tables(migrated):
     engine, _, _ = migrated
-    assert NEW_TABLES <= set(inspect(engine).get_table_names())
+    assert set(inspect(engine).get_table_names()) >= NEW_TABLES
 
 
 def test_downgrade_to_0001_removes_the_new_tables_and_the_audit_key(migrated):
@@ -88,7 +88,7 @@ def test_downgrade_then_upgrade_again_works(migrated):
     engine, config, _ = migrated
     command.downgrade(config, "0001")
     command.upgrade(config, "head")
-    assert NEW_TABLES <= set(inspect(create_engine(str(engine.url))).get_table_names())
+    assert set(inspect(create_engine(str(engine.url))).get_table_names()) >= NEW_TABLES
 
 
 def test_downgrade_to_base_leaves_only_the_version_table(migrated):

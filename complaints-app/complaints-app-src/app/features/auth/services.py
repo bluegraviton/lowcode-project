@@ -2,7 +2,7 @@
 
 import re
 import secrets
-from typing import Optional, Protocol
+from typing import Protocol
 
 from werkzeug.security import check_password_hash, generate_password_hash
 
@@ -10,10 +10,10 @@ from app.config import (
     ACTION_LOGIN_FAILED,
     ACTION_PERMISSION_DENIED,
     ACTION_USER_PROVISIONED,
+    EMAIL_MAX_LENGTH,
     LOGIN_FAIL_BAD_PASSWORD,
     LOGIN_FAIL_INACTIVE,
     LOGIN_FAIL_UNKNOWN_EMAIL,
-    EMAIL_MAX_LENGTH,
     PASSWORD_MIN_LENGTH,
     ROLES,
 )
@@ -69,17 +69,17 @@ def authenticate(email: str, password: str) -> UserRecord:
     raise AuthenticationFailed()
 
 
-def find_user_by_email(email: str) -> Optional[UserRecord]:
+def find_user_by_email(email: str) -> UserRecord | None:
     """Return the user with this email (trimmed, lower case), or None."""
     return repository.find_user_by_email(normalise_email(email))
 
 
-def get_user(user_id: int) -> Optional[UserRecord]:
+def get_user(user_id: int) -> UserRecord | None:
     """Return the user with this id, active or not, or None."""
     return repository.get_user(user_id)
 
 
-def get_active_user(user_id: int) -> Optional[UserRecord]:
+def get_active_user(user_id: int) -> UserRecord | None:
     """Return the user if they exist and are active, else None (session loader)."""
     user = repository.get_user(user_id)
     return user if user and user.active else None

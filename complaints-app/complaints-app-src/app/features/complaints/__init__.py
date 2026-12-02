@@ -3,8 +3,10 @@
 from flask import Flask
 from flask_login import current_user
 
-from app.features.complaints import models  # noqa: F401  (puts the tables in the metadata)
-from app.features.complaints import services
+from app.features.complaints import (
+    models,  # noqa: F401  (puts the tables in the metadata)
+    services,
+)
 from app.features.complaints.routes import bp
 
 

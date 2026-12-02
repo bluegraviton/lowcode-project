@@ -3,7 +3,6 @@
 from flask import Flask
 
 from app.features.correspondence import models  # noqa: F401  (puts the tables in the metadata)
-
 from app.features.correspondence.routes import bp
 
 

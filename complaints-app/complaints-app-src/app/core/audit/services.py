@@ -1,6 +1,5 @@
 """Audit service: records events, never changes or removes them (SC-06)."""
 
-from typing import Optional
 
 from app.config import AUDIT_DETAIL_KEYS, AUDIT_LIST_MAX_ITEMS, AUDIT_VALUE_MAX_LENGTH
 from app.core import clock
@@ -22,8 +21,8 @@ def _is_allowed_value(value: object) -> bool:
 
 def record_event(
     action: str,
-    actor_id: Optional[int],
-    complaint_id: Optional[int],
+    actor_id: int | None,
+    complaint_id: int | None,
     change_details: dict,
 ) -> None:
     """Record one audit event inside the caller's transaction (SC-06).

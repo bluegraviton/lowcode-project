@@ -6,7 +6,6 @@ transaction: they run inside the caller's. The countdown functions only read.
 
 from dataclasses import dataclass
 from datetime import date, datetime
-from typing import Optional
 
 from app.config import (
     ACKNOWLEDGEMENT_WORKING_DAYS,
@@ -86,9 +85,9 @@ def create_seed_milestones(
     complaint_id: int,
     receipt_date: date,
     created_at: datetime,
-    acknowledged_at: Optional[datetime],
-    investigation_completed_at: Optional[datetime],
-    closed_at: Optional[datetime],
+    acknowledged_at: datetime | None,
+    investigation_completed_at: datetime | None,
+    closed_at: datetime | None,
     holidays: frozenset[date],
 ) -> list[MilestoneRecord]:
     """Create the milestones of a seeded complaint in their final state (seed rule SD-3).
@@ -131,13 +130,13 @@ class CountdownRow:
     label: str
     due_date: date
     due_date_text: str
-    completed_date: Optional[date]
-    completed_date_text: Optional[str]
+    completed_date: date | None
+    completed_date_text: str | None
     status_code: str
     status_label: str
     headline: str
     working_days_text: str
-    next_action: Optional[str]
+    next_action: str | None
 
 
 @dataclass(frozen=True)
@@ -154,7 +153,7 @@ def _days(n: int) -> str:
     return f"{n} working day" + ("" if n == 1 else "s")
 
 
-def _usable_holidays() -> Optional[frozenset[date]]:
+def _usable_holidays() -> frozenset[date] | None:
     """Return the holiday dates, or None if the calendar cannot be trusted.
 
     Without it the countdown still shows exact dates and date-based status; it
@@ -166,7 +165,7 @@ def _usable_holidays() -> Optional[frozenset[date]]:
         return None
 
 
-def _working_days_between(today: date, due: date, holidays: Optional[frozenset[date]]) -> Optional[int]:
+def _working_days_between(today: date, due: date, holidays: frozenset[date] | None) -> int | None:
     """Return the signed working-day count, or None when it cannot be calculated."""
     if holidays is None:
         return None
@@ -176,7 +175,7 @@ def _working_days_between(today: date, due: date, holidays: Optional[frozenset[d
         return None
 
 
-def _describe(record: MilestoneRecord, today: date, holidays: Optional[frozenset[date]]) -> CountdownRow:
+def _describe(record: MilestoneRecord, today: date, holidays: frozenset[date] | None) -> CountdownRow:
     """Build the countdown text of one milestone (R-DATE-02, D-12).
 
     Overdue means today is after the due date. The working-day count is used
@@ -231,13 +230,13 @@ def countdown_for_complaint(complaint_id: int) -> list[CountdownRow]:
     return [_describe(r, today, holidays) for r in repository.list_for_complaint(complaint_id)]
 
 
-def next_deadlines(complaint_ids: list[int]) -> dict[int, Optional[NextDeadline]]:
+def next_deadlines(complaint_ids: list[int]) -> dict[int, NextDeadline | None]:
     """Return each complaint's earliest open milestone, or None, using one query.
 
     Overdue is decided by comparing dates (D-12).
     """
     today = clock.local_today()
-    result: dict[int, Optional[NextDeadline]] = {cid: None for cid in complaint_ids}
+    result: dict[int, NextDeadline | None] = dict.fromkeys(complaint_ids)
     for record in repository.list_for_complaints(list(complaint_ids)):  # earliest due first
         if record.completed_at is None and record.waived_at is None and result[record.complaint_id] is None:
             result[record.complaint_id] = NextDeadline(

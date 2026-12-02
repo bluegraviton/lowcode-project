@@ -34,8 +34,8 @@ def new_case(holidays_loaded, make_user, login_as, make_complaint, monkeypatch):
         complainant_phone="0870000000", description="Synthetic: <b>claim</b> refused.",
         received_channel="phone",
     )
-    from app.features.correspondence import services as correspondence
     from app.core.db import transaction
+    from app.features.correspondence import services as correspondence
     with holidays_loaded.app_context():
         with transaction():
             correspondence.create_acknowledgement_draft(

@@ -9,15 +9,14 @@ import re
 from dataclasses import dataclass
 from datetime import date, datetime
 from decimal import Decimal
-from typing import Optional
 
 from app.config import (
     ACTION_COMPLAINT_CREATED,
     ACTION_PERMISSION_DENIED,
     CATEGORIES,
     CATEGORY_LABELS,
-    CHANNELS,
     CHANNEL_LABELS,
+    CHANNELS,
     CURRENCY_SYMBOL,
     DENIAL_NOT_ASSIGNED,
     DESCRIPTION_MAX_LENGTH,
@@ -42,13 +41,13 @@ from app.config import (
 )
 from app.core import clock
 from app.core.audit import services as audit
-from app.core.db import transaction
 from app.core.dates import format_date
+from app.core.db import transaction
 from app.core.errors import (
     CaseNotFound,
     DuplicateReference,
-    PermissionDenied,
     HolidayCalendarUnavailable,
+    PermissionDenied,
     ValidationFailed,
 )
 from app.core.holidays import services as holidays
@@ -77,7 +76,7 @@ class ComplaintRow:
     status_label: str
     received_date: date
     received_date_text: str
-    next_deadline: Optional[milestones.NextDeadline]
+    next_deadline: milestones.NextDeadline | None
 
 
 @dataclass(frozen=True)
@@ -101,18 +100,18 @@ class CaseView:
     received_date: date
     received_date_text: str
     channel_label: str
-    receipt_note: Optional[str]
+    receipt_note: str | None
     complainant_name: str
     complainant_email: str
-    complainant_phone: Optional[str]
+    complainant_phone: str | None
     product_label: str
     category_label: str
     description: str
-    findings: Optional[str]
-    root_cause_label: Optional[str]
-    outcome_label: Optional[str]
-    outcome_rationale: Optional[str]
-    redress_text: Optional[str]
+    findings: str | None
+    root_cause_label: str | None
+    outcome_label: str | None
+    outcome_rationale: str | None
+    redress_text: str | None
     deadlines: list[milestones.CountdownRow]
     drafts: list[DraftView]
 

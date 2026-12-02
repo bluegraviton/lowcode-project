@@ -2,7 +2,6 @@
 
 from dataclasses import dataclass
 from datetime import datetime
-from typing import Optional
 
 from app.core.db import db
 from app.features.correspondence.models import Correspondence
@@ -21,11 +20,11 @@ class CorrespondenceRecord:
     body: str
     template_version: str
     status: str
-    authorised_by_id: Optional[int]
-    authorised_at: Optional[datetime]
-    sent_by_id: Optional[int]
-    sent_at: Optional[datetime]
-    transport: Optional[str]
+    authorised_by_id: int | None
+    authorised_at: datetime | None
+    sent_by_id: int | None
+    sent_at: datetime | None
+    transport: str | None
     created_at: datetime
 
 
