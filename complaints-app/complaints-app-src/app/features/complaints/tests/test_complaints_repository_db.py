@@ -3,7 +3,7 @@
 Stage-specific: SQLite. The same tests run unchanged on PostgreSQL at M1.
 """
 
-from dataclasses import fields
+from dataclasses import FrozenInstanceError, fields
 from datetime import date, datetime, timezone
 from decimal import Decimal
 
@@ -74,7 +74,7 @@ def test_records_are_immutable_snapshots(app, make_user):
     with app.app_context():
         with transaction():
             added = repository.add_complaint(new(handler.id))
-        with pytest.raises(Exception):
+        with pytest.raises(FrozenInstanceError):
             added.status = "closed"
 
 
