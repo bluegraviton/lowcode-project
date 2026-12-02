@@ -64,7 +64,9 @@ def holiday_dates() -> frozenset[date]:
     if not stored:
         raise HolidayCalendarEmpty(f"The holiday calendar is empty. {_FIX}")
     years = {day.year for day in stored}
-    missing = sorted(day for day, _ in IE_PUBLIC_HOLIDAYS if day.year in years and day not in stored)
+    missing = sorted(
+        day for day, _ in IE_PUBLIC_HOLIDAYS if day.year in years and day not in stored
+    )
     if missing:
         listed = ", ".join(day.isoformat() for day in missing)
         raise HolidayCalendarIncomplete(f"The holiday calendar is missing: {listed}. {_FIX}")

@@ -3,7 +3,6 @@
 import datetime as dt
 from dataclasses import dataclass
 from datetime import datetime
-from typing import Optional
 
 from app.core.db import db
 from app.features.milestones.models import Milestone
@@ -18,19 +17,25 @@ class MilestoneRecord:
     type: str
     sequence: int
     due_date: dt.date
-    completed_at: Optional[datetime]
-    completed_correspondence_id: Optional[int]
-    waived_at: Optional[datetime]
-    waived_reason: Optional[str]
+    completed_at: datetime | None
+    completed_correspondence_id: int | None
+    waived_at: datetime | None
+    waived_reason: str | None
     created_at: datetime
 
 
 def _to_record(row: Milestone) -> MilestoneRecord:
     return MilestoneRecord(
-        id=row.id, complaint_id=row.complaint_id, type=row.type, sequence=row.sequence,
-        due_date=row.due_date, completed_at=row.completed_at,
+        id=row.id,
+        complaint_id=row.complaint_id,
+        type=row.type,
+        sequence=row.sequence,
+        due_date=row.due_date,
+        completed_at=row.completed_at,
         completed_correspondence_id=row.completed_correspondence_id,
-        waived_at=row.waived_at, waived_reason=row.waived_reason, created_at=row.created_at,
+        waived_at=row.waived_at,
+        waived_reason=row.waived_reason,
+        created_at=row.created_at,
     )
 
 
@@ -40,14 +45,19 @@ def add_milestone(
     sequence: int,
     due_date: dt.date,
     created_at: datetime,
-    completed_at: Optional[datetime] = None,
-    waived_at: Optional[datetime] = None,
-    waived_reason: Optional[str] = None,
+    completed_at: datetime | None = None,
+    waived_at: datetime | None = None,
+    waived_reason: str | None = None,
 ) -> MilestoneRecord:
     """Add one milestone to the session and return it. The caller commits."""
     row = Milestone(
-        complaint_id=complaint_id, type=type, sequence=sequence, due_date=due_date,
-        created_at=created_at, completed_at=completed_at, waived_at=waived_at,
+        complaint_id=complaint_id,
+        type=type,
+        sequence=sequence,
+        due_date=due_date,
+        created_at=created_at,
+        completed_at=completed_at,
+        waived_at=waived_at,
         waived_reason=waived_reason,
     )
     db.session.add(row)

@@ -117,14 +117,20 @@ def test_seed_milestones_for_a_closed_complaint(app, complaint_id):
     with app.app_context():
         with transaction():
             services.create_seed_milestones(
-                complaint_id, date(2026, 3, 3), created,
-                acknowledged_at=created, investigation_completed_at=completed,
-                closed_at=closed, holidays=holiday_services.holiday_dates(),
+                complaint_id,
+                date(2026, 3, 3),
+                created,
+                acknowledged_at=created,
+                investigation_completed_at=completed,
+                closed_at=closed,
+                holidays=holiday_services.holiday_dates(),
             )
         found = {(m.type, m.sequence): m for m in repository.list_for_complaint(complaint_id)}
     assert set(found) == {
-        (MILESTONE_ACKNOWLEDGEMENT, 1), (MILESTONE_PROGRESS_UPDATE, 1),
-        (MILESTONE_UNRESOLVED_NOTIFICATION, 1), (MILESTONE_FINAL_RESPONSE, 1),
+        (MILESTONE_ACKNOWLEDGEMENT, 1),
+        (MILESTONE_PROGRESS_UPDATE, 1),
+        (MILESTONE_UNRESOLVED_NOTIFICATION, 1),
+        (MILESTONE_FINAL_RESPONSE, 1),
     }
     assert found[(MILESTONE_ACKNOWLEDGEMENT, 1)].due_date == date(2026, 3, 10)
     assert found[(MILESTONE_ACKNOWLEDGEMENT, 1)].completed_at == created
@@ -145,13 +151,18 @@ def test_seed_milestones_for_a_logged_complaint(app, complaint_id):
     with app.app_context():
         with transaction():
             services.create_seed_milestones(
-                complaint_id, date(2026, 11, 9), created, acknowledged_at=None,
-                investigation_completed_at=None, closed_at=None,
+                complaint_id,
+                date(2026, 11, 9),
+                created,
+                acknowledged_at=None,
+                investigation_completed_at=None,
+                closed_at=None,
                 holidays=holiday_services.holiday_dates(),
             )
         found = {(m.type, m.sequence): m for m in repository.list_for_complaint(complaint_id)}
     assert set(found) == {
-        (MILESTONE_ACKNOWLEDGEMENT, 1), (MILESTONE_PROGRESS_UPDATE, 1),
+        (MILESTONE_ACKNOWLEDGEMENT, 1),
+        (MILESTONE_PROGRESS_UPDATE, 1),
         (MILESTONE_UNRESOLVED_NOTIFICATION, 1),
     }
     assert found[(MILESTONE_ACKNOWLEDGEMENT, 1)].due_date == date(2026, 11, 16)

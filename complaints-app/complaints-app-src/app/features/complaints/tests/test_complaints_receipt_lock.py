@@ -41,8 +41,11 @@ def test_the_scanner_finds_an_assignment():
 
 def test_the_repository_and_service_have_no_update_functions():
     for module in (repository, services):
-        public = [n for n, f in inspect.getmembers(module, inspect.isfunction)
-                  if f.__module__ == module.__name__ and not n.startswith("_")]
+        public = [
+            n
+            for n, f in inspect.getmembers(module, inspect.isfunction)
+            if f.__module__ == module.__name__ and not n.startswith("_")
+        ]
         assert not [n for n in public if n.startswith(WRITE_VERBS)], (module.__name__, public)
 
 

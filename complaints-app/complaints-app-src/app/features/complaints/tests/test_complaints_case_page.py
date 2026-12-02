@@ -30,18 +30,25 @@ def new_case(holidays_loaded, make_user, login_as, make_complaint, monkeypatch):
     """A handler and a case received Fri 6 Nov 2026 (acknowledgement due 13 Nov)."""
     user = make_user(email="handler.one@example.com", name="Hannah Handler")
     complaint = make_complaint(
-        user.id, received_date=date(2026, 11, 6), receipt_note="Phoned the desk",
-        complainant_phone="0870000000", description="Synthetic: <b>claim</b> refused.",
+        user.id,
+        received_date=date(2026, 11, 6),
+        receipt_note="Phoned the desk",
+        complainant_phone="0870000000",
+        description="Synthetic: <b>claim</b> refused.",
         received_channel="phone",
     )
-    from app.features.correspondence import services as correspondence
     from app.core.db import transaction
+    from app.features.correspondence import services as correspondence
+
     with holidays_loaded.app_context():
         with transaction():
             correspondence.create_acknowledgement_draft(
-                complaint_id=complaint.id, reference=complaint.reference,
-                complainant_name="Fixture Person", complainant_email="fixture.person@example.com",
-                received_date=complaint.received_date, description=complaint.description,
+                complaint_id=complaint.id,
+                reference=complaint.reference,
+                complainant_name="Fixture Person",
+                complainant_email="fixture.person@example.com",
+                received_date=complaint.received_date,
+                description=complaint.description,
                 contact_name="Hannah Handler",
             )
     at(monkeypatch, 2026, 11, 11)
@@ -55,9 +62,19 @@ def page(client, complaint):
 def test_the_case_page_shows_the_complaint_details(new_case):
     client, complaint = new_case
     html = page(client, complaint)
-    for text in ("CMP-2026-0001", "Logged", "Hannah Handler", "6 November 2026", "Phone",
-                 "Phoned the desk", "Fixture Person", "fixture.person@example.com", "0870000000",
-                 "Home insurance", "Claims handling"):
+    for text in (
+        "CMP-2026-0001",
+        "Logged",
+        "Hannah Handler",
+        "6 November 2026",
+        "Phone",
+        "Phoned the desk",
+        "Fixture Person",
+        "fixture.person@example.com",
+        "0870000000",
+        "Home insurance",
+        "Claims handling",
+    ):
         assert text in html, text
     assert '<time datetime="2026-11-06">' in html
 
@@ -81,16 +98,18 @@ def test_the_deadlines_panel_shows_the_countdown_text(new_case):
     assert "5 January 2027" in html
     assert "unless the final response is sent by day 40" in html
     assert "<caption>" in html and 'scope="col"' in html and "table-responsive" in html
-    assert "<time datetime=\"2026-11-13\">" in html
+    assert '<time datetime="2026-11-13">' in html
 
 
 def test_status_is_in_text_as_well_as_colour(new_case, login_as, monkeypatch):
     _, complaint = new_case
     at(monkeypatch, 2026, 11, 16)
-    client = login_as("handler.one@example.com")  # a new session: moving the clock expires the old one
+    client = login_as(
+        "handler.one@example.com"
+    )  # a new session: moving the clock expires the old one
     html = page(client, complaint)
     assert "overdue by 1 working day" in html
-    assert re.search(r'badge text-bg-danger[^>]*>\s*Overdue', html)
+    assert re.search(r"badge text-bg-danger[^>]*>\s*Overdue", html)
 
 
 def test_the_acknowledgement_draft_is_shown_as_not_sent(new_case):
@@ -184,6 +203,8 @@ def test_the_list_is_responsive_and_semantic(seeded, login_as):
     assert "<time" in html
 
 
-def test_a_handler_with_no_cases_sees_an_empty_table_and_the_button(holidays_loaded, handler_client):
+def test_a_handler_with_no_cases_sees_an_empty_table_and_the_button(
+    holidays_loaded, handler_client
+):
     html = handler_client.get("/").get_data(as_text=True)
     assert "Log a complaint" in html

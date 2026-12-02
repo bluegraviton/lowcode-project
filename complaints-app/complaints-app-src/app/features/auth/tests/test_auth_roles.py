@@ -24,9 +24,13 @@ def role_app(app):
 
 def denied_events(app):
     with app.app_context():
-        rows = db.session.execute(
-            select(AuditEvent).where(AuditEvent.action == ACTION_PERMISSION_DENIED)
-        ).scalars().all()
+        rows = (
+            db.session.execute(
+                select(AuditEvent).where(AuditEvent.action == ACTION_PERMISSION_DENIED)
+            )
+            .scalars()
+            .all()
+        )
         return [(r.actor_id, r.change_details) for r in rows]
 
 

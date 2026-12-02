@@ -7,8 +7,8 @@ from sqlalchemy import select
 
 from app import create_app
 from app.config import (
-    ENV_COOKIE_SECURE,
     EMAIL_MAX_LENGTH,
+    ENV_COOKIE_SECURE,
     IDLE_TIMEOUT_MINUTES,
     PASSWORD_MIN_LENGTH,
     ROLE_HANDLER,
@@ -112,7 +112,9 @@ def test_secure_cookie_header_is_sent_when_the_flag_is_on(monkeypatch):
 
 def services_provision(app):
     with app.app_context():
-        return services.provision_user("Secure User", "secure@example.com", ROLE_HANDLER, TEST_PASSWORD)
+        return services.provision_user(
+            "Secure User", "secure@example.com", ROLE_HANDLER, TEST_PASSWORD
+        )
 
 
 # --- Finding 5: provisioning only creates accounts the login form accepts -----
@@ -143,7 +145,9 @@ def test_email_at_the_limit_is_accepted_and_can_log_in(app, client):
 
 def test_password_of_only_spaces_is_refused(app):
     with app.app_context(), pytest.raises(ValidationFailed):
-        services.provision_user("Space Pass", "spaces@example.com", ROLE_HANDLER, " " * PASSWORD_MIN_LENGTH)
+        services.provision_user(
+            "Space Pass", "spaces@example.com", ROLE_HANDLER, " " * PASSWORD_MIN_LENGTH
+        )
     assert stored_counts(app) == (0, 0)
 
 

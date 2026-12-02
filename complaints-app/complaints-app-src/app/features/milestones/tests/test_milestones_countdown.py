@@ -54,8 +54,16 @@ def ack(app, complaint):
         ((2026, 11, 11), f"Acknowledgement due in 2 working days \u2014 {DUE}", COUNTDOWN_OPEN),
         ((2026, 11, 12), f"Acknowledgement due in 1 working day \u2014 {DUE}", COUNTDOWN_OPEN),
         ((2026, 11, 13), f"Acknowledgement due today \u2014 {DUE}", COUNTDOWN_DUE_TODAY),
-        ((2026, 11, 16), f"Acknowledgement overdue by 1 working day \u2014 was due {DUE}", COUNTDOWN_OVERDUE),
-        ((2026, 11, 17), f"Acknowledgement overdue by 2 working days \u2014 was due {DUE}", COUNTDOWN_OVERDUE),
+        (
+            (2026, 11, 16),
+            f"Acknowledgement overdue by 1 working day \u2014 was due {DUE}",
+            COUNTDOWN_OVERDUE,
+        ),
+        (
+            (2026, 11, 17),
+            f"Acknowledgement overdue by 2 working days \u2014 was due {DUE}",
+            COUNTDOWN_OVERDUE,
+        ),
         # Saturday and Sunday: the working-day count is 0 but the deadline has passed (D-12).
         ((2026, 11, 14), f"Acknowledgement overdue \u2014 was due {DUE}", COUNTDOWN_OVERDUE),
         ((2026, 11, 15), f"Acknowledgement overdue \u2014 was due {DUE}", COUNTDOWN_OVERDUE),
@@ -86,8 +94,10 @@ def test_overdue_is_decided_by_comparing_dates_not_by_the_count(case, monkeypatc
 def test_working_days_column_text(case, monkeypatch):
     app, complaint = case
     expected = {
-        (2026, 11, 11): "2 working days left", (2026, 11, 12): "1 working day left",
-        (2026, 11, 13): "Due today", (2026, 11, 16): "1 working day overdue",
+        (2026, 11, 11): "2 working days left",
+        (2026, 11, 12): "1 working day left",
+        (2026, 11, 13): "Due today",
+        (2026, 11, 16): "1 working day overdue",
         (2026, 11, 17): "2 working days overdue",
     }
     for day, text in expected.items():
@@ -139,7 +149,9 @@ def test_completed_after_the_due_date_is_late_and_keeps_both_dates(case, monkeyp
     assert (row.due_date_text, row.completed_date_text) == (DUE, "16 November 2026")
 
 
-def test_lateness_uses_the_dublin_date_of_completion(app, make_complaint, make_user, monkeypatch):  # R-DATE-02
+def test_lateness_uses_the_dublin_date_of_completion(
+    app, make_complaint, make_user, monkeypatch
+):  # R-DATE-02
     # Received Tue 23 Jun 2026: acknowledgement due Tue 30 Jun. Completed at
     # 23:30 UTC on 30 June, which is 00:30 BST on 1 July: late.
     complaint = make_complaint(make_user().id, received_date=date(2026, 6, 23))
@@ -157,7 +169,9 @@ def test_waived_shows_the_reason_and_date(case, monkeypatch):
         db.session.execute(
             update(Milestone)
             .where(Milestone.complaint_id == complaint.id, Milestone.type == "progress_update")
-            .values(waived_at=datetime(2026, 11, 19, 9, 0, tzinfo=timezone.utc), waived_reason="missed")
+            .values(
+                waived_at=datetime(2026, 11, 19, 9, 0, tzinfo=timezone.utc), waived_reason="missed"
+            )
         )
         db.session.commit()
     row = rows(app, complaint)["progress_update"]
@@ -174,7 +188,9 @@ def test_each_open_row_shows_label_due_date_count_status_and_next_action(case, m
     at(monkeypatch, 2026, 11, 11)
     found = rows(app, complaint)
     ack_row, progress, notice = (
-        found["acknowledgement"], found["progress_update"], found["unresolved_notification"]
+        found["acknowledgement"],
+        found["progress_update"],
+        found["unresolved_notification"],
     )
     assert (ack_row.label, ack_row.due_date_text) == ("Acknowledgement", DUE)
     assert ack_row.status_label == "Open" and ack_row.next_action == "Send the acknowledgement."

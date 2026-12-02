@@ -9,15 +9,14 @@ import re
 from dataclasses import dataclass
 from datetime import date, datetime
 from decimal import Decimal
-from typing import Optional
 
 from app.config import (
     ACTION_COMPLAINT_CREATED,
     ACTION_PERMISSION_DENIED,
     CATEGORIES,
     CATEGORY_LABELS,
-    CHANNELS,
     CHANNEL_LABELS,
+    CHANNELS,
     CURRENCY_SYMBOL,
     DENIAL_NOT_ASSIGNED,
     DESCRIPTION_MAX_LENGTH,
@@ -42,13 +41,13 @@ from app.config import (
 )
 from app.core import clock
 from app.core.audit import services as audit
-from app.core.db import transaction
 from app.core.dates import format_date
+from app.core.db import transaction
 from app.core.errors import (
     CaseNotFound,
     DuplicateReference,
-    PermissionDenied,
     HolidayCalendarUnavailable,
+    PermissionDenied,
     ValidationFailed,
 )
 from app.core.holidays import services as holidays
@@ -77,7 +76,7 @@ class ComplaintRow:
     status_label: str
     received_date: date
     received_date_text: str
-    next_deadline: Optional[milestones.NextDeadline]
+    next_deadline: milestones.NextDeadline | None
 
 
 @dataclass(frozen=True)
@@ -101,18 +100,18 @@ class CaseView:
     received_date: date
     received_date_text: str
     channel_label: str
-    receipt_note: Optional[str]
+    receipt_note: str | None
     complainant_name: str
     complainant_email: str
-    complainant_phone: Optional[str]
+    complainant_phone: str | None
     product_label: str
     category_label: str
     description: str
-    findings: Optional[str]
-    root_cause_label: Optional[str]
-    outcome_label: Optional[str]
-    outcome_rationale: Optional[str]
-    redress_text: Optional[str]
+    findings: str | None
+    root_cause_label: str | None
+    outcome_label: str | None
+    outcome_rationale: str | None
+    redress_text: str | None
     deadlines: list[milestones.CountdownRow]
     drafts: list[DraftView]
 
@@ -176,7 +175,10 @@ def can_create_complaints(actor: object) -> bool:
     The service decides; templates never test a role (R-SEC-02). The route and
     create_complaint enforce it again.
     """
-    return bool(getattr(actor, "is_authenticated", True)) and getattr(actor, "role", None) == ROLE_HANDLER
+    return (
+        bool(getattr(actor, "is_authenticated", True))
+        and getattr(actor, "role", None) == ROLE_HANDLER
+    )
 
 
 def require_can_create(actor: Actor) -> None:
@@ -188,7 +190,9 @@ def _deny_not_assigned(actor: Actor, complaint_id: int) -> None:
     """Audit and refuse a handler's request for a case that is not assigned to them (D-2)."""
     with transaction():
         audit.record_event(
-            ACTION_PERMISSION_DENIED, actor.id, complaint_id,
+            ACTION_PERMISSION_DENIED,
+            actor.id,
+            complaint_id,
             {"actor_role": actor.role, "reason": DENIAL_NOT_ASSIGNED},
         )
     raise PermissionDenied()
@@ -244,7 +248,10 @@ def _clean(value: object) -> str:
 def _validate(data: ComplaintData, today: date) -> tuple[ComplaintData, list[str]]:
     """Return the cleaned data and every problem found (R-SEC-01, SC-03)."""
     problems: list[str] = []
-    name, email = _clean(data.complainant_name), auth.normalise_email(_clean(data.complainant_email))
+    name, email = (
+        _clean(data.complainant_name),
+        auth.normalise_email(_clean(data.complainant_email)),
+    )
     phone, note = _clean(data.complainant_phone) or None, _clean(data.receipt_note) or None
     description = _clean(data.description)
     if not name:
@@ -276,8 +283,15 @@ def _validate(data: ComplaintData, today: date) -> tuple[ComplaintData, list[str
     if note and len(note) > RECEIPT_NOTE_MAX_LENGTH:
         problems.append(f"Receipt note must be at most {RECEIPT_NOTE_MAX_LENGTH} characters.")
     cleaned = ComplaintData(
-        name, email, phone, received, data.received_channel, data.product,
-        data.category, description, note,
+        name,
+        email,
+        phone,
+        received,
+        data.received_channel,
+        data.product,
+        data.category,
+        description,
+        note,
     )
     return cleaned, problems
 
@@ -320,19 +334,29 @@ def create_complaint(actor: Actor, data: ComplaintData) -> Complaint:
         try:
             stored = repository.add_complaint(
                 NewComplaint(
-                    reference=reference, handler_id=actor.id,
+                    reference=reference,
+                    handler_id=actor.id,
                     complainant_name=cleaned.complainant_name,
                     complainant_email=cleaned.complainant_email,
                     complainant_phone=cleaned.complainant_phone,
                     received_date=cleaned.received_date,
                     received_channel=cleaned.received_channel,
                     receipt_note=cleaned.receipt_note,
-                    product=cleaned.product, category=cleaned.category,
-                    description=cleaned.description, status=STATUS_LOGGED,
-                    findings=None, root_cause_category=None, outcome=None,
-                    outcome_rationale=None, redress_amount=Decimal("0.00"), revision=1,
-                    completed_at=None, day40_outcome=None, closed_at=None,
-                    created_at=created_at, updated_at=created_at,
+                    product=cleaned.product,
+                    category=cleaned.category,
+                    description=cleaned.description,
+                    status=STATUS_LOGGED,
+                    findings=None,
+                    root_cause_category=None,
+                    outcome=None,
+                    outcome_rationale=None,
+                    redress_amount=Decimal("0.00"),
+                    revision=1,
+                    completed_at=None,
+                    day40_outcome=None,
+                    closed_at=None,
+                    created_at=created_at,
+                    updated_at=created_at,
                 )
             )
         except DuplicateReference as error:
@@ -341,10 +365,12 @@ def create_complaint(actor: Actor, data: ComplaintData) -> Complaint:
             ) from error
         milestones.create_intake_milestones(stored.id, stored.received_date, calendar)
         correspondence.create_acknowledgement_draft(
-            complaint_id=stored.id, reference=stored.reference,
+            complaint_id=stored.id,
+            reference=stored.reference,
             complainant_name=stored.complainant_name,
             complainant_email=stored.complainant_email,
-            received_date=stored.received_date, description=stored.description,
+            received_date=stored.received_date,
+            description=stored.description,
             contact_name=handler.name,
         )
         audit.record_event(
@@ -411,7 +437,9 @@ def seed_sample_data(password: str | None) -> SeedResult:
             fields["handler_id"] = user_ids[sample.handler_id]
             stored = repository.add_complaint(NewComplaint(**fields))
             milestones.create_seed_milestones(
-                stored.id, stored.received_date, stored.created_at,
+                stored.id,
+                stored.received_date,
+                stored.created_at,
                 acknowledged_at=_acknowledged_at(stored),
                 investigation_completed_at=stored.completed_at,
                 closed_at=stored.closed_at if stored.status == STATUS_CLOSED else None,

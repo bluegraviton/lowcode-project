@@ -36,10 +36,15 @@ def reviewer(holidays_loaded, make_user, login_as, clock_at_2_nov):
 def form_data(client, token_page="/complaints/new", **overrides):
     data = {
         "csrf_token": csrf_token(client, token_page),
-        "complainant_name": "Test Person", "complainant_email": "person@example.com",
-        "complainant_phone": "", "received_date": "2026-10-22",
-        "received_channel": "phone", "product": "motor", "category": "claims_handling",
-        "description": "Synthetic: windscreen claim refused.", "receipt_note": "",
+        "complainant_name": "Test Person",
+        "complainant_email": "person@example.com",
+        "complainant_phone": "",
+        "received_date": "2026-10-22",
+        "received_channel": "phone",
+        "product": "motor",
+        "category": "claims_handling",
+        "description": "Synthetic: windscreen claim refused.",
+        "receipt_note": "",
     }
     data.update(overrides)
     return data
@@ -57,19 +62,35 @@ def test_the_form_renders_for_a_handler(handler):
     response = handler.get("/complaints/new")
     html = response.get_data(as_text=True)
     assert response.status_code == 200
-    for name in ("complainant_name", "complainant_email", "complainant_phone", "received_date",
-                 "received_channel", "product", "category", "description", "receipt_note", "csrf_token"):
+    for name in (
+        "complainant_name",
+        "complainant_email",
+        "complainant_phone",
+        "received_date",
+        "received_channel",
+        "product",
+        "category",
+        "description",
+        "receipt_note",
+        "csrf_token",
+    ):
         assert f'name="{name}"' in html
 
 
 def test_every_input_has_a_label_and_required_fields_say_so(handler):
     html = handler.get("/complaints/new").get_data(as_text=True)
-    tags = re.findall(r'<(?:input|select|textarea)[^>]*>', html)
-    inputs = [re.search(r'\bid="([^"]+)"', t).group(1) for t in tags if 'type="hidden"' not in t and 'type="submit"' not in t]
+    tags = re.findall(r"<(?:input|select|textarea)[^>]*>", html)
+    inputs = [
+        re.search(r'\bid="([^"]+)"', t).group(1)
+        for t in tags
+        if 'type="hidden"' not in t and 'type="submit"' not in t
+    ]
     assert inputs
     for field_id in inputs:
         assert f'for="{field_id}"' in html, field_id
-    assert html.count("(required)") == 7  # name, email, date, channel, product, category, description
+    assert (
+        html.count("(required)") == 7
+    )  # name, email, date, channel, product, category, description
     assert "(optional)" in html
 
 
@@ -142,10 +163,17 @@ def test_an_invalid_email_re_renders_400_and_stores_nothing(handler, app):
 @pytest.mark.parametrize(
     "overrides",
     [
-        {"complainant_name": ""}, {"description": ""}, {"received_date": ""},
-        {"received_date": "not-a-date"}, {"received_channel": "fax"}, {"product": ""},
-        {"category": "x"}, {"complainant_name": "n" * 121}, {"description": "d" * 2001},
-        {"complainant_phone": "1" * 31}, {"receipt_note": "r" * 501},
+        {"complainant_name": ""},
+        {"description": ""},
+        {"received_date": ""},
+        {"received_date": "not-a-date"},
+        {"received_channel": "fax"},
+        {"product": ""},
+        {"category": "x"},
+        {"complainant_name": "n" * 121},
+        {"description": "d" * 2001},
+        {"complainant_phone": "1" * 31},
+        {"receipt_note": "r" * 501},
     ],
 )
 def test_other_invalid_input_is_400_and_stores_nothing(handler, app, overrides):
@@ -155,8 +183,14 @@ def test_other_invalid_input_is_400_and_stores_nothing(handler, app, overrides):
 
 
 def test_the_error_summary_links_to_the_fields_and_names_them(handler):
-    html = handler.post("/complaints", data=form_data(handler, complainant_name="", description="")).get_data(as_text=True)
-    assert 'role="alert"' in html and 'href="#complainant_name"' in html and 'href="#description"' in html
+    html = handler.post(
+        "/complaints", data=form_data(handler, complainant_name="", description="")
+    ).get_data(as_text=True)
+    assert (
+        'role="alert"' in html
+        and 'href="#complainant_name"' in html
+        and 'href="#description"' in html
+    )
     assert 'aria-invalid="true"' in html
 
 
@@ -164,6 +198,7 @@ def test_a_service_level_problem_is_shown_in_the_summary(handler, app):
     # The empty calendar passes the form but is refused by the service.
     with app.app_context():
         from app.core.holidays.models import PublicHoliday
+
         db.session.query(PublicHoliday).delete()
         db.session.commit()
     response = handler.post("/complaints", data=form_data(handler))
@@ -200,14 +235,22 @@ def test_the_complaint_is_assigned_to_the_posting_handler(handler, app):
 
 @pytest.mark.parametrize(
     "method, path",
-    [("GET", "/complaints"), ("PUT", "/complaints"), ("POST", "/complaints/new"),
-     ("POST", "/complaints/1"), ("DELETE", "/complaints/1"), ("PUT", "/complaints/1")],
+    [
+        ("GET", "/complaints"),
+        ("PUT", "/complaints"),
+        ("POST", "/complaints/new"),
+        ("POST", "/complaints/1"),
+        ("DELETE", "/complaints/1"),
+        ("PUT", "/complaints/1"),
+    ],
 )
 def test_wrong_methods_are_405(handler, method, path):
     assert handler.open(path, method=method).status_code == 405
 
 
 def test_no_route_can_change_the_receipt_date(app):  # SC-03
-    rules = {(r.rule, m) for r in app.url_map.iter_rules() for m in r.methods if r.endpoint != "static"}
+    rules = {
+        (r.rule, m) for r in app.url_map.iter_rules() for m in r.methods if r.endpoint != "static"
+    }
     assert not [r for r, m in rules if m in {"PUT", "PATCH", "DELETE"}]
     assert not [r for r, _ in rules if "received" in r or "edit" in r]

@@ -65,7 +65,7 @@ def test_get_requests_do_not_change_the_data(app, handler_client, make_complaint
     for path in paths:
         assert handler_client.get(path).status_code == 200, path
 
-    assert (sample_data.USERS, sample_data.COMPLAINTS) == raw_before
+    assert raw_before == (sample_data.USERS, sample_data.COMPLAINTS)
     assert table_snapshot(app) == tables_before
 
 

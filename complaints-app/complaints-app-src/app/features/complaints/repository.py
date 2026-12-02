@@ -8,7 +8,6 @@ orchestrate the seed and never import the sample data.
 from dataclasses import dataclass
 from datetime import date, datetime
 from decimal import Decimal
-from typing import Optional
 
 from sqlalchemy.exc import IntegrityError
 
@@ -28,23 +27,23 @@ class Complaint:
     handler_id: int
     complainant_name: str
     complainant_email: str
-    complainant_phone: Optional[str]
+    complainant_phone: str | None
     received_date: date
     received_channel: str
-    receipt_note: Optional[str]
+    receipt_note: str | None
     product: str
     category: str
     description: str
     status: str
-    findings: Optional[str]
-    root_cause_category: Optional[str]
-    outcome: Optional[str]
-    outcome_rationale: Optional[str]
+    findings: str | None
+    root_cause_category: str | None
+    outcome: str | None
+    outcome_rationale: str | None
     redress_amount: Decimal
     revision: int
-    completed_at: Optional[datetime]
-    day40_outcome: Optional[str]
-    closed_at: Optional[datetime]
+    completed_at: datetime | None
+    day40_outcome: str | None
+    closed_at: datetime | None
     created_at: datetime
     updated_at: datetime
 
@@ -57,23 +56,23 @@ class NewComplaint:
     handler_id: int
     complainant_name: str
     complainant_email: str
-    complainant_phone: Optional[str]
+    complainant_phone: str | None
     received_date: date
     received_channel: str
-    receipt_note: Optional[str]
+    receipt_note: str | None
     product: str
     category: str
     description: str
     status: str
-    findings: Optional[str]
-    root_cause_category: Optional[str]
-    outcome: Optional[str]
-    outcome_rationale: Optional[str]
+    findings: str | None
+    root_cause_category: str | None
+    outcome: str | None
+    outcome_rationale: str | None
     redress_amount: Decimal
     revision: int
-    completed_at: Optional[datetime]
-    day40_outcome: Optional[str]
-    closed_at: Optional[datetime]
+    completed_at: datetime | None
+    day40_outcome: str | None
+    closed_at: datetime | None
     created_at: datetime
     updated_at: datetime
 
@@ -95,13 +94,13 @@ def _to_record(row: ComplaintModel) -> Complaint:
     return Complaint(**{name: getattr(row, name) for name in _FIELDS})
 
 
-def get_complaint(complaint_id: int) -> Optional[Complaint]:
+def get_complaint(complaint_id: int) -> Complaint | None:
     """Return the complaint with this id, or None."""
     row = db.session.get(ComplaintModel, complaint_id)
     return _to_record(row) if row else None
 
 
-def get_complaint_by_reference(reference: str) -> Optional[Complaint]:
+def get_complaint_by_reference(reference: str) -> Complaint | None:
     """Return the complaint with this reference, or None."""
     row = db.session.execute(
         db.select(ComplaintModel).where(ComplaintModel.reference == reference)
@@ -137,7 +136,7 @@ def next_reference_sequence(year: int) -> int:
     ).scalars()
     highest = 0
     for reference in references:
-        tail = reference[len(prefix):]
+        tail = reference[len(prefix) :]
         if tail.isdigit():
             highest = max(highest, int(tail))
     return highest + 1

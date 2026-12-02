@@ -1,8 +1,7 @@
 """Cross-cutting checks on the application factory and FEATURES list."""
 
-from pathlib import Path
-
 import logging
+from pathlib import Path
 
 from app import FEATURES, create_app
 from app.config import ENV_SECRET_KEY, Config, TestConfig
@@ -21,9 +20,7 @@ def test_factory_registers_every_feature(app):
 
 def test_every_feature_folder_is_in_the_features_list():
     folders = {
-        p.name
-        for p in FEATURES_DIR.iterdir()
-        if p.is_dir() and (p / "__init__.py").exists()
+        p.name for p in FEATURES_DIR.iterdir() if p.is_dir() and (p / "__init__.py").exists()
     }
     assert folders == {feature_name(f) for f in FEATURES}
 
